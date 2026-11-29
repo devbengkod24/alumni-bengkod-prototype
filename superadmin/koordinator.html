@@ -61,7 +61,6 @@
       <select id="status-filter" onchange="handleFilterStatus(this.value)" class="px-3 py-2 border border-neutral4 rounded-xl text-xs bg-white text-neutral1 focus:outline-none focus:ring-2 focus:ring-primary5 cursor-pointer">
         <option value="all">Semua Status</option>
         <option value="Aktif">Status: Aktif</option>
-        <option value="Menunggu Undangan">Status: Menunggu Undangan</option>
         <option value="Nonaktif">Status: Nonaktif</option>
       </select>
 
@@ -201,13 +200,12 @@
         </select>
       </div>
 
-      <div class="p-3 rounded-xl border border-neutral4 bg-blue-50/50 space-y-1">
-        <label class="flex items-start gap-2 cursor-pointer">
-          <input type="checkbox" id="send-invite-checkbox" checked class="mt-0.5 rounded text-primary1 focus:ring-primary1">
-          <span class="text-[11px] text-neutral2 leading-tight">
-            Kirimkan email undangan aktivasi akun dan kredensial login otomatis kepada dosen yang bersangkutan.
-          </span>
-        </label>
+      <div class="p-3 bg-neutral5 rounded-xl border border-neutral4/80 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-neutral1 text-[11px]">Password Awal Akun:</span>
+          <span class="font-mono font-bold text-primary1 text-xs px-2 py-0.5 bg-primary5 rounded">bengkod2026</span>
+        </div>
+        <p class="text-[10px] text-neutral3">Akun langsung berstatus Aktif tanpa email undangan. Serahkan kredensial secara langsung kepada dosen terkait.</p>
       </div>
 
       <div class="pt-3 border-t border-neutral4 flex items-center justify-end gap-2.5">
@@ -271,7 +269,6 @@
         <label for="edit-status" class="label text-xs">Status Akun</label>
         <select id="edit-status" class="input bg-white cursor-pointer">
           <option value="Aktif">Aktif</option>
-          <option value="Menunggu Undangan">Menunggu Undangan</option>
           <option value="Nonaktif">Nonaktif</option>
         </select>
       </div>
@@ -337,7 +334,6 @@
 
       tbody.innerHTML = items.map(k => {
         const isAktif = k.status === 'Aktif';
-        const isPending = k.status === 'Menunggu Undangan';
         const statusBadge = badge(k.status);
 
         return `
@@ -400,16 +396,6 @@
                   title="Reset Password Akun"
                 >
                   <i data-lucide="key-round" class="w-4 h-4"></i>
-                </button>
-
-                <!-- Kirim Ulang Undangan (Tampil untuk pending atau aktif) -->
-                <button
-                  type="button"
-                  onclick="handleResendInvitation(${k.id}, '${esc(k.nama)}', '${esc(k.email)}')"
-                  class="btn-icon text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                  title="Kirim Ulang Undangan Aktivasi"
-                >
-                  <i data-lucide="send" class="w-4 h-4"></i>
                 </button>
 
                 <!-- Nonaktifkan / Aktifkan Akun (Dialog Konfirmasi Keamanan) -->
@@ -492,14 +478,13 @@
     const nidn = document.getElementById('input-nidn').value.trim();
     const email = document.getElementById('input-email').value.trim();
     const divisi = document.getElementById('input-divisi').value;
-    const sendInvite = document.getElementById('send-invite-checkbox').checked;
 
     const newKoor = {
       id: Date.now(),
       nama: nama || 'Dosen Koordinator Baru',
       nidn: nidn || '0610019201',
       email: email || 'koordinator.baru@dinus.ac.id',
-      status: sendInvite ? 'Menunggu Undangan' : 'Aktif',
+      status: 'Aktif',
       divisi: divisi,
       alumni_count: divisi === 'Divisi Developer' ? 140 : divisi === 'Divisi Data Science' ? 110 : 250,
       ditugaskan: new Date().toISOString().split('T')[0]
@@ -511,7 +496,7 @@
     closeModal('add-koordinator-modal');
 
     if (typeof showToast === 'function') {
-      showToast(`Koordinator "${nama}" berhasil ditugaskan! ${sendInvite ? 'Email undangan telah dikirimkan.' : ''}`);
+      showToast(`Koordinator "${nama}" berhasil ditugaskan dan langsung aktif (password awal: bengkod2026).`);
     }
     updateTabBadges();
     renderKoordinatorTable();
@@ -579,27 +564,19 @@
     });
   };
 
-  // 6. Reset Password Aksi
+  // 6. Reset Password Aksi (Langsung oleh SuperAdmin tanpa email/SMTP)
   window.handleResetPassword = function(id, nama) {
     confirmAction({
       title: 'Reset Password Koordinator',
-      message: `Kirimkan instruksi reset password baru ke alamat email terdaftar untuk koordinator "${nama}"? Password sementara akan dikirimkan otomatis oleh sistem.`,
+      message: `Reset password akun koordinator "${nama}" ke password default (bengkod2026)? Serahkan password baru secara langsung kepada dosen terkait tanpa pengiriman email.`,
       okLabel: 'Reset Password',
       danger: false
     }, () => {
-      addActivityLog('Reset Password', `Mereset password kredensial koordinator ${nama}`);
+      addActivityLog('Reset Password', `Mereset password kredensial koordinator ${nama} ke default`);
       if (typeof showToast === 'function') {
-        showToast(`Tautan reset password baru berhasil dikirimkan ke email ${nama}.`);
+        showToast(`Password akun koordinator "${nama}" berhasil direset ke "bengkod2026".`);
       }
     });
-  };
-
-  // 7. Kirim Ulang Undangan Aksi
-  window.handleResendInvitation = function(id, nama, email) {
-    addActivityLog('Kirim Ulang Undangan', `Mengirimkan ulang email undangan aktivasi kepada ${nama} (${email})`);
-    if (typeof showToast === 'function') {
-      showToast(`Undangan aktivasi peran Koordinator Alumni berhasil dikirimkan ulang ke ${email}.`);
-    }
   };
 
   function updateTabBadges() {

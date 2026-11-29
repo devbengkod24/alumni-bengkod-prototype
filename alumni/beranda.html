@@ -626,12 +626,12 @@
           ${baris('profil.html', 'user-round', 'Profil dan portofolio', `${jumlahCv} data`)}
           ${baris('tracer.html', 'clipboard-list', 'Status karir', 'Perbarui')}
           ${baris('data-cv.html', 'file-text', 'Data CV', 'ATS dan Modern')}
-          ${baris('gigs.html', 'briefcase-business', 'Lamaran gigs', `${DB.gigs.dilamar(SAYA.id).length} aktif`)}
+          ${baris('proyek.html', 'briefcase-business', 'Lamaran proyek', `${DB.gigs.dilamar(SAYA.id).length} aktif`)}
         </div>
       </section>`,
       kartuSamping('megaphone', 'Pengumuman Terbaru', pengumuman.length ? tumpuk(pengumuman.map(p => itemRingkas('pengumuman.html', p.judul, fmtDate(p.published_at)))) : '<p class="!text-sm text-neutral3">Belum ada pengumuman.</p>', 'pengumuman.html'),
       beta.length && kartuSamping('flask-conical', 'Butuh Tester', tumpuk(beta.map(p => itemRingkas(`#post-${p.id}`, p.karya.nama, `Fokus: ${p.karya.fokus.join(', ')}`)))),
-      gig.length && kartuSamping('briefcase-business', 'Gigs Terbuka', tumpuk(gig.map(g => itemRingkas(`gigs.html?id=${g.id}`, g.judul, `${g.peran.join(', ')} · ${g.budget}`))), 'gigs.html'),
+      gig.length && kartuSamping('briefcase-business', 'Proyek Terbuka', tumpuk(gig.map(g => itemRingkas(`proyek.html?id=${g.id}`, g.judul, `${g.peran.join(', ')} · ${g.budget}`))), 'proyek.html'),
     ].filter(Boolean).join('');
   }
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lempar Proyek Baru | Portal Alumni Bengkel Koding</title>
+  <title>Publikasikan Proyek | Portal Alumni Bengkel Koding</title>
   <meta name="description" content="Publikasikan tawaran kolaborasi proyek, tender freelance, atau pembentukan tim untuk sesama alumni Bengkel Koding UDINUS.">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="assets/js/alumni-data.js"></script>
@@ -22,11 +22,11 @@
 <body class="h-full bg-[#EFF2F7] text-[#212224] antialiased selection:bg-[#3A5988] selection:text-white" x-data="lemparProyekPage()">
   <main data-route="lempar-proyek" class="flex-1 p-6 lg:p-8 w-full max-w-[1400px] mx-auto space-y-6">
     <div>
-      <a href="gigs.html" class="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#6B7280] hover:text-[#3A5988] transition-colors mb-3">
+      <a href="proyek.html" class="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#6B7280] hover:text-[#3A5988] transition-colors mb-3">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-        <span>Kembali ke Gigs &amp; Proyek</span>
+        <span>Kembali ke Proyek</span>
       </a>
-      <h1 class="text-[26px] font-semibold text-[#0C1117] tracking-[-0.01em]">Lempar Proyek Baru</h1>
+      <h1 class="text-[26px] font-semibold text-[#0C1117] tracking-[-0.01em]">Publikasikan Proyek</h1>
       <p class="mt-1 text-[14px] text-[#6B7280]">Buka kolaborasi side-project, tender freelance, atau rekrutmen tim internal antar-alumni Bengkel Koding.</p>
     </div>
 
@@ -150,10 +150,40 @@
         </div>
       </div>
 
+      <!-- 4. Kontak CP (Untuk Pelamar Diterima) -->
+      <div class="space-y-4 pt-2">
+        <div>
+          <h3 class="text-[15px] font-bold text-[#0C1117]">4. Kontak CP <span class="text-red-500">*</span></h3>
+          <p class="text-[12.5px] text-[#6B7280] mt-0.5">Isi minimal satu kontak (No. WhatsApp atau Email). Kontak hanya ditampilkan kepada pelamar yang diterima.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="gig-cp-wa" class="block text-[13.5px] font-medium text-[#212224]">
+              No. WhatsApp CP
+            </label>
+            <input type="tel"
+                   id="gig-cp-wa"
+                   x-model="form.ownerPhone"
+                   placeholder="Contoh: 081234567890"
+                   class="w-full h-11 px-3.5 rounded-[10px] border border-[#E3E4E9] bg-white focus:outline-none focus:border-[#3A5988] text-[14px]">
+          </div>
+          <div class="space-y-1.5">
+            <label for="gig-cp-email" class="block text-[13.5px] font-medium text-[#212224]">
+              Email CP
+            </label>
+            <input type="email"
+                   id="gig-cp-email"
+                   x-model="form.ownerEmail"
+                   placeholder="Contoh: nama@perusahaan.com"
+                   class="w-full h-11 px-3.5 rounded-[10px] border border-[#E3E4E9] bg-white focus:outline-none focus:border-[#3A5988] text-[14px]">
+          </div>
+        </div>
+      </div>
+
       <p x-cloak x-show="error" x-text="error" role="alert" class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"></p>
 
       <div class="flex flex-wrap items-center justify-end gap-3 border-t border-[#E3E4E9] pt-4">
-        <a href="gigs.html"
+        <a href="proyek.html"
            class="inline-flex h-10 items-center rounded-[8px] border border-[#E3E4E9] px-5 text-[13.5px] font-medium text-[#212224] transition-colors hover:bg-[#F4F5F7]">
           Batal
         </a>
@@ -186,15 +216,27 @@
         rolesNeeded: "",
         techStack: "",
         description: "",
+        ownerPhone: "",
+        ownerEmail: "",
       },
 
       get isValid() {
-        return Boolean(this.form.title.trim() && this.form.deadline && this.form.description.trim());
+        return Boolean(
+          this.form.title.trim() &&
+          this.form.deadline &&
+          this.form.description.trim() &&
+          (this.form.ownerPhone.trim() || this.form.ownerEmail.trim())
+        );
       },
 
       submitForm() {
         if (!this.isValid) {
-          this.error = "Harap lengkapi judul proyek, target selesai, dan deskripsi deliverables.";
+          this.error = "Harap lengkapi judul, target selesai, deskripsi, dan minimal satu kontak CP (WhatsApp atau Email).";
+          return;
+        }
+        const cpCheck = validateCpContact(this.form.ownerPhone, this.form.ownerEmail);
+        if (!cpCheck.ok) {
+          this.error = cpCheck.error;
           return;
         }
         this.error = "";
@@ -207,6 +249,8 @@
           ownerId: profile.id,
           ownerName: profile.name,
           ownerRole: profile.headline,
+          ownerPhone: cpCheck.phone,
+          ownerEmail: cpCheck.email,
           budgetRange: this.form.budgetRange,
           deadline: this.form.deadline,
           postedDate: new Date().toISOString().slice(0, 10),
@@ -225,7 +269,7 @@
         try {
           sessionStorage.setItem("bengkod_toast", "Proyek berhasil dilempar ke board alumni!");
         } catch {}
-        window.location.href = "gigs.html?tab=my_gigs";
+        window.location.href = "proyek.html?tab=my_gigs";
       },
     };
   }

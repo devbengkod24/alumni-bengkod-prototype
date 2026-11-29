@@ -302,7 +302,7 @@
         },
 
         projectHref(project) {
-          return "detail-proyek.html?alumni=" + encodeURIComponent(this.profile.id || targetAlumniId)
+          return "detail-portofolio.html?alumni=" + encodeURIComponent(this.profile.id || targetAlumniId)
             + "&proyek=" + encodeURIComponent(project.id);
         },
 
@@ -319,7 +319,7 @@
               image: p.karya.logo || p.karya.bannerUrl || "",
               tags: p.karya.categoryTags || p.karya.stack || [],
               showcase: true,
-              href: "detail-proyek.html?id=" + encodeURIComponent(p.id),
+              href: "detail-portofolio.html?id=" + encodeURIComponent(p.id),
             }));
           const sudah = new Set(karya.map((k) => String(k.title).toLowerCase()));
           const proyek = (this.projects || [])

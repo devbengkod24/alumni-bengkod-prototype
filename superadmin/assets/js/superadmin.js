@@ -94,7 +94,7 @@ const SUPERADMIN_DEFAULT = {
       nama: 'Rina Puspitasari, M.Cs',
       nidn: '0614039101',
       email: 'rina.puspitasari@dinus.ac.id',
-      status: 'Menunggu Undangan',
+      status: 'Aktif',
       divisi: 'Divisi Data Science',
       alumni_count: 110,
       ditugaskan: '2026-10-10'
@@ -216,7 +216,7 @@ const BADGE_COLOR = {
   'Aktif': 'green', 'Terverifikasi': 'green', 'Terbit': 'green', 'approved': 'green', 'Sukses': 'green',
   'Sudah Bekerja': 'green', 'Bekerja Penuh Waktu': 'green', 'Bekerja Full Time': 'green', 'Wirausaha': 'green',
   'Penuh Waktu': 'green', 'Full Time': 'green', 'Mitra': 'green', 'Mengunduh CV (PDF)': 'green',
-  'Belum Verifikasi': 'yellow', 'Menunggu Persetujuan': 'yellow', 'Menunggu Undangan': 'yellow', 'Menunggu': 'yellow',
+  'Belum Verifikasi': 'yellow', 'Menunggu Persetujuan': 'yellow', 'Menunggu': 'yellow',
   'pending': 'yellow', 'Draft': 'gray', 'Mencari Pekerjaan': 'yellow', 'Belum Memungkinkan Bekerja': 'yellow',
   'Bekerja Paruh Waktu': 'yellow', 'Bekerja Part Time': 'yellow', 'Paruh Waktu': 'yellow', 'Part Time': 'yellow',
   'Belum Bekerja': 'yellow', 'Alumni': 'yellow',

@@ -398,9 +398,9 @@ const NAV = {
   alumni: [
     { href: 'dashboard.html', icon: 'house', label: 'Beranda' },
     { href: 'direktori.html', icon: 'users', label: 'Alumni' },
-    { href: 'showcase.html', icon: 'rocket', label: 'Karya' },
-    { href: 'gigs.html', icon: 'briefcase-business', label: 'Proyek' },
-    { href: 'referral.html', icon: 'handshake', label: 'Lowongan' },
+    { href: 'karya.html', icon: 'rocket', label: 'Karya' },
+    { href: 'proyek.html', icon: 'briefcase-business', label: 'Proyek' },
+    { href: 'lowongan.html', icon: 'handshake', label: 'Lowongan' },
     { href: 'data-cv.html', icon: 'file-text', label: 'Data CV' },
     { href: 'profil.html', icon: 'user-round', label: 'Profil Saya' },
   ],

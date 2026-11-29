@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bagikan Lowongan Referral | Portal Alumni Bengkel Koding</title>
+  <title>Bagikan Lowongan | Portal Alumni Bengkel Koding</title>
   <meta name="description" content="Buka jalan perkenalan dan bagikan lowongan pekerjaan di perusahaan Anda kepada sesama alumni Bengkel Koding UDINUS.">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="assets/js/alumni-data.js"></script>
@@ -22,11 +22,11 @@
 <body class="h-full bg-[#EFF2F7] text-[#212224] antialiased selection:bg-[#3A5988] selection:text-white" x-data="bagikanReferralPage()">
   <main data-route="bagikan-referral" class="flex-1 p-6 lg:p-8 w-full max-w-[1400px] mx-auto space-y-6">
     <div>
-      <a href="referral.html" class="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#6B7280] hover:text-[#3A5988] transition-colors mb-3">
+      <a href="lowongan.html" class="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#6B7280] hover:text-[#3A5988] transition-colors mb-3">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         <span>Kembali ke Lowongan</span>
       </a>
-      <h1 class="text-[26px] font-semibold text-[#0C1117] tracking-[-0.01em]">Bagikan Info Referral</h1>
+      <h1 class="text-[26px] font-semibold text-[#0C1117] tracking-[-0.01em]">Bagikan Lowongan</h1>
       <p class="mt-1 text-[14px] text-[#6B7280]">Buka jalan perkenalan dan rekomendasi ke kantor Anda untuk sesama rekan alumni Bengkel Koding.</p>
     </div>
 
@@ -95,15 +95,29 @@
                    class="w-full h-11 px-3.5 rounded-[10px] border border-[#E3E4E9] bg-white focus:outline-none focus:border-[#3A5988] text-[14px]">
           </div>
 
-          <div class="space-y-1.5 sm:col-span-2">
-            <label for="ref-email-kantor" class="block text-[13.5px] font-medium text-[#212224]">
-              Email Kantor Pereview <span class="text-[#6B7280] font-normal">(opsional, untuk kontak kandidat yang diterima)</span>
-            </label>
-            <input type="email"
-                   id="ref-email-kantor"
-                   x-model="form.emailKantor"
-                   placeholder="Contoh: nama@perusahaan.com"
-                   class="w-full h-11 px-3.5 rounded-[10px] border border-[#E3E4E9] bg-white focus:outline-none focus:border-[#3A5988] text-[14px]">
+          <div class="space-y-2 sm:col-span-2">
+            <div>
+              <p class="text-[13.5px] font-medium text-[#212224]">Kontak CP <span class="text-red-500">*</span></p>
+              <p class="text-[12.5px] text-[#6B7280]">Isi minimal satu kontak (No. WhatsApp atau Email). Hanya ditampilkan kepada pelamar yang diterima.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label for="ref-cp-wa" class="block text-[13.5px] font-medium text-[#212224]">No. WhatsApp CP</label>
+                <input type="tel"
+                       id="ref-cp-wa"
+                       x-model="form.contactPhone"
+                       placeholder="Contoh: 081234567890"
+                       class="w-full h-11 px-3.5 rounded-[10px] border border-[#E3E4E9] bg-white focus:outline-none focus:border-[#3A5988] text-[14px]">
+              </div>
+              <div class="space-y-1.5">
+                <label for="ref-email-kantor" class="block text-[13.5px] font-medium text-[#212224]">Email CP</label>
+                <input type="email"
+                       id="ref-email-kantor"
+                       x-model="form.emailKantor"
+                       placeholder="Contoh: nama@perusahaan.com"
+                       class="w-full h-11 px-3.5 rounded-[10px] border border-[#E3E4E9] bg-white focus:outline-none focus:border-[#3A5988] text-[14px]">
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -132,7 +146,7 @@
       <p x-cloak x-show="error" x-text="error" role="alert" class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"></p>
 
       <div class="flex flex-wrap items-center justify-end gap-3 border-t border-[#E3E4E9] pt-4">
-        <a href="referral.html"
+        <a href="lowongan.html"
            class="inline-flex h-10 items-center rounded-[8px] border border-[#E3E4E9] px-5 text-[13.5px] font-medium text-[#212224] transition-colors hover:bg-[#F4F5F7]">
           Batal
         </a>
@@ -159,6 +173,7 @@
         posisi: "",
         level: "Magang / Freshgrad",
         batas: defaultDeadline,
+        contactPhone: "",
         emailKantor: "",
         isi: "",
       },
@@ -168,13 +183,19 @@
           this.form.perusahaan.trim() &&
           this.form.posisi.trim() &&
           this.form.batas &&
-          this.form.isi.trim()
+          this.form.isi.trim() &&
+          (this.form.contactPhone.trim() || this.form.emailKantor.trim())
         );
       },
 
       submitForm() {
         if (!this.isValid) {
-          this.error = "Harap lengkapi semua kolom wajib.";
+          this.error = "Harap lengkapi semua kolom wajib dan minimal satu kontak CP (WhatsApp atau Email).";
+          return;
+        }
+        const cpCheck = validateCpContact(this.form.contactPhone, this.form.emailKantor);
+        if (!cpCheck.ok) {
+          this.error = cpCheck.error;
           return;
         }
         this.error = "";
@@ -188,7 +209,8 @@
             posisi: this.form.posisi.trim(),
             level: this.form.level,
             batas: this.form.batas,
-            emailKantor: this.form.emailKantor.trim(),
+            contactPhone: cpCheck.phone,
+            emailKantor: cpCheck.email,
             ditutup: false,
           },
           pengajuan: [],
@@ -201,7 +223,7 @@
         try {
           sessionStorage.setItem("bengkod_toast", "Lowongan berhasil dibagikan!");
         } catch {}
-        window.location.href = "referral.html?tab=saya";
+        window.location.href = "lowongan.html?tab=saya";
       },
     };
   }

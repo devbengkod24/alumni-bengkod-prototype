@@ -217,7 +217,7 @@
 
   function kartuKarya(k, p) {
     return `
-      <a href="../alumni/detail-proyek.html?id=${p.id}" class="flex items-center gap-3.5 p-4 rounded-[12px] border border-[#E3E4E9] bg-[#F8FAFC] hover:border-[#3A5988] transition-colors group cursor-pointer w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary3">
+      <a href="../alumni/detail-portofolio.html?id=${p.id}" class="flex items-center gap-3.5 p-4 rounded-[12px] border border-[#E3E4E9] bg-[#F8FAFC] hover:border-[#3A5988] transition-colors group cursor-pointer w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary3">
         <div class="w-11 h-11 rounded-[10px] border border-[#E3E4E9] bg-white flex items-center justify-center shrink-0 overflow-hidden">
           ${k.logo ? `<img src="${esc(k.logo)}" alt="" width="44" height="44" class="w-full h-full object-cover">` : `<span class="text-base font-semibold text-[#3A5988]">${esc((k.nama || 'A').charAt(0).toUpperCase())}</span>`}
         </div>

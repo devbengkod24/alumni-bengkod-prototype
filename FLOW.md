@@ -43,12 +43,8 @@ flowchart TD
     GA -->|belum login / role lain| LOGIN
     GK -->|belum login / role lain| LOGIN
 
-    LOGIN -->|Daftar di sini| REG
-    LOGIN -->|Lupa password?| LP[alumni/lupa-password.html]
-    REG -->|berhasil| OTP[alumni/verify-otp.html]
-    LOGIN -->|akun belum verifikasi| OTP
-    OTP -->|kode benar| LOGIN
-    LP -->|selesai| LOGIN
+    LOGIN -->|Klaim akun| REG
+    REG -->|NIM & telepon cocok, langsung aktif| LOGIN
 
     LOGIN -->|role alumni| BER[alumni/beranda.html]
     LOGIN -->|role admin| KDASH[koordinator/dashboard.html]
@@ -60,39 +56,15 @@ flowchart TD
 
 ---
 
-## 3. Register (ada)
+## 3. Klaim Akun Alumni (tanpa OTP / SMTP)
 
-Halaman: `alumni/register.html`. Bisa dibuka dari tombol **Daftar di sini** di login atau tautan **Registrasi Alumni** di footer landing. Register hanya untuk alumni. Akun koordinator tidak bisa didaftarkan, hanya ada dari data contoh.
+Halaman: `register.html`. Bisa dibuka dari tautan **Klaim akun alumni** di `login.html` atau footer landing. Register hanya untuk alumni asisten lab purna-tugas.
 
 ### Langkah
 
-1. Isi **Nama lengkap**, **Email**, **Password**.
-2. Tekan **Daftar**. Validasi berurutan:
-
-   | Cek | Pesan gagal |
-   |---|---|
-   | Format email (`nama@domain.tld`), dicek di halaman | Format email tidak valid. |
-   | Nama kosong | Nama wajib diisi. |
-   | Email sudah dipakai (tidak peka huruf besar/kecil) | Alamat email sudah terdaftar, silakan gunakan email lain. |
-   | Password kurang dari 8 karakter | Password harus terdiri dari minimal 8 karakter. |
-
-3. Kalau lolos, akun dibuat dengan `role: 'alumni'`, `status: 'notverified'`, dan kode OTP 6 digit acak.
-4. Email disimpan di `sessionStorage.otp_email`, lalu pindah ke `verify-otp.html`.
-
-NIM, tahun lulus, dan data lain **tidak** diminta saat register. Semuanya diisi saat first login.
-
-### Verifikasi OTP
-
-Halaman: `alumni/verify-otp.html`.
-
-1. Halaman membaca `otp_email`. Kalau kosong atau email tidak ditemukan, langsung dialihkan ke `register.html`.
-2. Karena prototype tidak mengirim email, kode OTP ditampilkan di kotak biru di halaman.
-3. **Kirim ulang kode** membuat kode baru dan menampilkannya, toast "Kode baru sudah dikirim."
-4. Tekan **Verifikasi**:
-   - Kode salah atau kosong: "Kode OTP salah atau sudah kedaluwarsa."
-   - Kode benar: status akun menjadi `verified`, kode dikosongkan, `otp_email` dihapus, toast "Verifikasi berhasil, silakan masuk.", lalu sekitar 0,9 detik kemudian pindah ke `login.html`.
-
-Verifikasi **tidak** otomatis membuat user login. User harus masuk lagi dengan email dan password.
+1. Isi **NIM**, **Nomor telepon / WhatsApp**, **Nama lengkap**, **Email**, dan **Kata sandi** (minimal 8 karakter + konfirmasi).
+2. Tekan **Klaim akun**. Validasi mencocokkan **NIM + nomor telepon** pada data asisten lab LMS yang telah memasuki masa kelulusan (mulai Maret tahun ke-4), email unik, dan password min 8 karakter.
+3. Jika lolos, akun langsung dibuat dengan `role: 'alumni'` dan `status: 'aktif'` seketika (tanpa OTP maupun email aktivasi), lalu diarahkan ke `login.html`.
 
 ---
 
@@ -116,22 +88,22 @@ Artinya tombol **Masuk** di landing tidak menampilkan form login selama user bel
 | Password kosong | "Password wajib diisi" |
 | Email tidak terdaftar | "Email belum terdaftar, silakan mendaftar terlebih dahulu." |
 | Password salah | "Password yang dimasukkan salah." |
-| Akun belum diverifikasi | Tidak ada pesan. `otp_email` disimpan, lalu pindah ke `verify-otp.html` |
+| Akun berstatus nonaktif | "Akun Anda saat ini berstatus nonaktif. Hubungi SuperAdmin." |
 | Semua benar | id user disimpan ke `alumni_revisi_sesi_v1`, lalu pindah ke dashboard sesuai role |
 
-Fitur lain di halaman login: tombol mata untuk menampilkan password, tautan **Lupa password?**, tombol akun contoh, tombol reset data, dan **Kembali ke Halaman Utama**.
+Fitur lain di halaman login: kartu klaim akun alumni, tombol akun contoh semua role, tombol reset data, dan tautan **Kembali ke Halaman Utama**.
 
 ### 4.3 Login pertama alumni (first login)
 
 "First login" di prototype ini berarti **alumni yang belum punya data tracer study**, bukan login yang pertama secara waktu.
 
-1. Login berhasil, diarahkan ke `beranda.html`.
+1. Login berhasil, diarahkan ke `dashboard.html`.
 2. Penjaga role di `app.js` melihat alumni belum punya tracer, lalu `location.replace('isi-data.html')`.
-3. Semua halaman alumni lain (Direktori, Gigs, Generate CV, Profil, dan seterusnya) juga dialihkan ke `isi-data.html` selama tracer belum diisi. Alumni tidak bisa melewati langkah ini.
+3. Semua halaman alumni lain juga dialihkan ke `isi-data.html` selama tracer belum diisi. Alumni tidak bisa melewati langkah ini.
 4. Halaman **Lengkapi Data Anda** (`isi-data.html`):
    - Tanpa sidebar dan topbar, hanya logo dan tombol **Keluar**.
-   - Sapaan: "Selamat datang, [nama]. Isi data ini sekali saja sebelum masuk ke portal..."
-   - Form tracer (sama dengan form Status Karir, lihat 6.6).
+   - `nim` (internal) dan `no_hp` terisi otomatis dari hasil klaim akun.
+   - Form tracer (5 status karir baku).
 5. Tekan **Simpan**. Kalau lolos validasi, langsung `location.replace('profil.html')`.
 6. Kalau alumni yang sudah punya tracer membuka `isi-data.html`, halaman langsung dialihkan ke `profil.html`.
 
@@ -139,15 +111,12 @@ Fitur lain di halaman login: tombol mata untuk menampilkan password, tautan **Lu
 sequenceDiagram
     actor A as Alumni baru
     participant R as register.html
-    participant O as verify-otp.html
     participant L as login.html
-    participant B as beranda.html
+    participant B as dashboard.html
     participant I as isi-data.html
     participant P as profil.html
-    A->>R: Isi nama, email, password
-    R->>O: Akun notverified + OTP
-    A->>O: Masukkan kode
-    O->>L: Status verified
+    A->>R: Isi NIM, no. telp, nama, email, password
+    R->>L: Akun langsung aktif (tanpa OTP/SMTP)
     A->>L: Email + password
     L->>B: Sesi disimpan
     B->>I: Belum ada tracer
@@ -164,16 +133,11 @@ sequenceDiagram
 **Koordinator**
 - Tidak punya langkah first login. Setiap login langsung ke **Dashboard Koordinator**.
 
-### 4.5 Lupa password
+### 4.5 Ganti kata sandi mandiri & reset oleh SuperAdmin (tanpa OTP / SMTP)
 
-Halaman: `alumni/lupa-password.html`. Berlaku untuk alumni dan koordinator. Empat langkah dalam satu halaman:
-
-| Langkah | Isi | Gagal |
-|---|---|---|
-| 1. Email | Masukkan email, tekan **Kirim Kode**. Kode reset baru dibuat | "Email belum terdaftar." |
-| 2. Kode | Kode contoh ditampilkan di kotak biru, tekan **Lanjutkan** | "Kode yang Anda masukkan salah." |
-| 3. Password baru | Password baru dan ulangi, minimal 8 karakter | "Konfirmasi password tidak sama." atau "Password harus terdiri dari minimal 8 karakter." |
-| 4. Selesai | "Password Berhasil Diubah", tombol **Masuk** ke `login.html` | - |
+Portal Alumni tidak menggunakan fitur lupa password via OTP maupun email SMTP:
+- **Ganti kata sandi mandiri:** dilakukan oleh user yang sedang login melalui `alumni/pengaturan.html`, `koordinator/profil.html`, atau `superadmin/profil.html` (minimal 8 karakter).
+- **Pemulihan kredensial lupa sandi:** dilakukan langsung oleh **SuperAdmin** dari menu Manajemen Akun (`superadmin/koordinator.html` dan `superadmin/alumni.html`) tanpa pengiriman email.
 
 ### 4.6 Penjaga role (pengalihan otomatis)
 
@@ -215,7 +179,7 @@ Alumni tidak punya menu Forum, sehingga notifikasi yang tautannya diawali `forum
 |---|---|---|
 | Beranda | `beranda.html` | `pengumuman.html` |
 | Alumni | `direktori.html` | `profil-alumni.html?id=` |
-| Gigs & Proyek | `gigs.html` | - |
+| Proyek | `proyek.html` | `detail-proyek.html`, `lempar-proyek.html`, `proyek-pelamar.html` |
 | Generate CV | `generate-cv.html` | - |
 | Profil Saya | `profil.html` | `tracer.html`, `kategori-cv.html?k=` |
 
@@ -304,7 +268,7 @@ Status yang dilihat pengaju di kartu: "Pengajuan terkirim, menunggu respons", "R
 - Kartu profil singkat: foto, nama, ringkasan karir, lalu pintasan Profil dan portofolio (jumlah data), Status karir (Perbarui), Generate CV, Lamaran gigs (jumlah aktif).
 - **Pengumuman Terbaru** (3 terbaru, klik ke `pengumuman.html`).
 - **Butuh Tester** (3 karya Beta terbaru, klik melompat ke kartunya).
-- **Gigs Terbuka** (3 gig open, klik ke `gigs.html?id=`).
+- **Proyek Terbuka** (3 proyek open, klik ke `proyek.html?id=`).
 
 **j. Parameter URL**
 - `beranda.html?karya=ID`: membuka modal Pamerkan Karya dengan proyek ID terisi (dari tombol "Publish ke Beranda" di portofolio).
@@ -387,7 +351,7 @@ Khusus Proyek dan Portofolio:
 - Centang bagian yang ditampilkan (8 kategori). Centang **Pengalaman Freelance** hanya muncul kalau ada proyek dari gig yang selesai.
 - Tombol **Edit Profil** (ke `profil.html`) dan **Cetak / Unduh PDF** (`window.print()`).
 
-### 6.10 Gigs & Proyek (`gigs.html`)
+### 6.10 Proyek (`proyek.html`)
 
 Tiga tab: **Papan Gigs**, **Proyek Saya**, **Lamaran Saya** (masing-masing dengan jumlah).
 
@@ -419,7 +383,7 @@ stateDiagram-v2
 3. **Ajukan Minat**: pitching maks 250 karakter dan lampiran 1-2 proyek dari portofolio sendiri. Tidak bisa melamar gig sendiri atau dua kali.
 4. Status lamaran: Menunggu review, Belum diterima, Diterima, Sedang Dikerjakan, Selesai, Gig dibatalkan. Setelah diterima, tombol WhatsApp ke pemilik terbuka.
 
-`gigs.html?id=ID` (dari notifikasi): pemilik langsung dibukakan drawer Kelola Pelamar, orang lain dibukakan detail gig.
+`proyek.html?id=ID` (dari notifikasi): pemilik langsung dibukakan halaman/drawer Kelola Pelamar, orang lain dibukakan detail proyek.
 
 ### 6.11 Notifikasi yang diterima alumni
 
@@ -431,8 +395,8 @@ stateDiagram-v2
 | Ada pengajuan ke referral | "[nama] meminta review dan referral untuk [posisi]." | Beranda, postingan |
 | Pemilik referral menekan WhatsApp | "... akan menghubungi Anda lewat WhatsApp ..." | Beranda, postingan |
 | Pemilik referral memberi masukan | "Masukan dari ...: ..." | Beranda, postingan |
-| Ada pelamar gig | "[nama] mengajukan minat di [gig]." | `gigs.html?id=` |
-| Lamaran diterima / ditolak / tim penuh / gig batal | sesuai kejadian | `gigs.html?id=` |
+| Ada pelamar proyek | "[nama] mengajukan minat di [proyek]." | `proyek.html?id=` |
+| Lamaran diterima / ditolak / tim penuh / proyek batal | sesuai kejadian | `proyek.html?id=` |
 | Gig selesai | "... memberi endorsement. Proyeknya sudah masuk portofolio Anda." | `profil.html` |
 
 ---
@@ -592,12 +556,12 @@ Hal-hal yang perlu diperhatikan saat membandingkan dengan folder referensi:
 1. **Alumni tidak punya menu Forum.** File forum hanya ada di folder `koordinator/`. Akibatnya, di prototype ini alumni tidak bisa membuat diskusi, membalas, melapor, atau memberi suara polling. Isi forum yang dimoderasi koordinator hanya berasal dari data contoh dan dari koordinator sendiri, dan Laporan Forum tidak akan menerima laporan baru dari alumni. Komentar di `forum.js` masih menyebut "sama untuk alumni dan koordinator".
 2. **Notifikasi forum untuk alumni tetap dibuat tapi tidak ditampilkan.** Contoh: saat koordinator menyembunyikan diskusi milik alumni, notifikasinya tersimpan, tapi disaring dari lonceng alumni.
 3. **First login ditentukan oleh ada tidaknya tracer**, bukan oleh penanda "pertama kali login". Pengecekannya ada di `app.js` dan berjalan di setiap halaman alumni.
-4. **Setelah verifikasi OTP, user harus login manual.** Tidak ada login otomatis.
+4. **Klaim akun alumni langsung aktif tanpa OTP maupun email aktivasi** (Zero-SMTP & Zero-OTP).
 5. **Halaman login langsung melewati form kalau sesi masih ada.** Sesi disimpan di `localStorage` sehingga tetap ada setelah browser ditutup.
 6. **Halaman register tidak mengecek sesi.** User yang sedang login masih bisa membuka dan mengisi register.
-7. **Lupa password memakai kolom kode yang sama dengan OTP registrasi.** Kalau akun yang belum verifikasi melakukan reset password, kodenya dikosongkan setelah reset, sehingga saat login dan diarahkan ke Verifikasi Email, kode contoh kosong dan user perlu menekan "Kirim ulang kode".
-8. **Data Alumni koordinator tidak punya fitur tambah akun.** Akun alumni hanya bisa dibuat lewat register.
-9. **Alumni yang belum verifikasi email tidak terlihat** di Data Alumni, Direktori, maupun jumlah akun di Dashboard.
+7. **Tidak ada alur lupa password via email/OTP.** Ganti kata sandi dilakukan mandiri di halaman pengaturan/profil akun tiap peran, atau direset langsung oleh SuperAdmin.
+8. **Data Alumni koordinator tidak punya fitur tambah akun.** Akun alumni dapat diklaim langsung lewat `register.html` atau dikelola dari SuperAdmin.
+9. **Seluruh alumni aktif yang sudah diklaim/diterbitkan tampil tanpa menunggu verifikasi email.**
 10. **Pengumuman baru tidak mengirim notifikasi** ke alumni.
 11. **Koordinator tidak punya halaman untuk melihat Beranda alumni.** Karya dipantau dari tabel Karya Alumni, dan tautannya membuka aplikasi karya, bukan postingannya.
 12. **Landing page masih menautkan SuperAdmin** (Portal Akses, footer, dan daftar portal di bawah). Tautan Portal Akses Alumni masih menuju alamat lama `alumni/dashboard.html`, yang lalu dialihkan ke Beranda.

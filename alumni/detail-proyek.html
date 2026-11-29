@@ -82,6 +82,7 @@
         editGigModalOpen: false,
         editingGigId: null,
         editGigForm: {},
+        editGigError: "",
 
         categoryOptions: [
           { value: "", label: "Semua Kategori" },
@@ -118,9 +119,29 @@
           return this.savedGigIds.includes(gigId);
         },
 
+        myApplication(gig) {
+          if (!gig) return null;
+          return (gig.applicants || []).find(a => a.applicantId === this.currentUserId || a.applicantName === this.currentUserName) || null;
+        },
+
         hasAppliedTo(gigId) {
           const gig = this.gigs.find(g => g.id === gigId);
-          return Boolean(gig && (gig.applicants || []).some(a => a.applicantId === this.currentUserId || a.applicantName === this.currentUserName));
+          return Boolean(this.myApplication(gig));
+        },
+
+        myApplicationStatus(gig) {
+          const app = this.myApplication(gig);
+          return app ? gigApplicantStatus(app) : "";
+        },
+
+        cpGigContacts(gig) {
+          if (!gig) return [];
+          return buildCpContacts({
+            phone: gig.ownerPhone,
+            email: gig.ownerEmail,
+            waText: `Halo ${gig.ownerName || ""}, saya ingin mengonfirmasi keikutsertaan di proyek "${gig.title}".`,
+            mailSubject: "Konfirmasi Proyek - " + (gig.title || "Proyek Alumni")
+          });
         },
 
         handleToggleBookmark(gigId) {
@@ -190,6 +211,7 @@
 
         openEditGigModal(gig) {
           this.editingGigId = gig.id;
+          this.editGigError = "";
           this.editGigForm = {
             title: gig.title,
             category: gig.category,
@@ -200,6 +222,8 @@
             rolesNeeded: (gig.rolesNeeded || []).join(", "),
             techStack: (gig.techStack || []).join(", "),
             description: gig.description,
+            ownerPhone: gig.ownerPhone || "",
+            ownerEmail: gig.ownerEmail || "",
           };
           this.editGigModalOpen = true;
         },
@@ -207,6 +231,12 @@
         submitEditGig() {
           const target = this.gigs.find(g => g.id === this.editingGigId);
           if (!target) return;
+          const cpCheck = validateCpContact(this.editGigForm.ownerPhone, this.editGigForm.ownerEmail);
+          if (!cpCheck.ok) {
+            this.editGigError = cpCheck.error;
+            return;
+          }
+          this.editGigError = "";
           const updated = {
             ...target,
             title: this.editGigForm.title,
@@ -218,6 +248,8 @@
             rolesNeeded: this.editGigForm.rolesNeeded.split(",").map(r => r.trim()).filter(Boolean),
             techStack: this.editGigForm.techStack.split(",").map(t => t.trim()).filter(Boolean),
             description: this.editGigForm.description,
+            ownerPhone: cpCheck.phone,
+            ownerEmail: cpCheck.email,
           };
           if (saveBoardGig(updated)) {
             this.gigs = loadBoardGigs();
@@ -231,7 +263,7 @@
           if (!confirm("Yakin ingin menghapus postingan proyek ini?")) return;
           const target = this.gigs.find(g => g.id === gigId);
           if (target) saveBoardGig(target, { boardDeleted: true });
-          window.location.href = 'gigs.html';
+          window.location.href = 'proyek.html';
         },
 
         setToast(msg) {
@@ -261,8 +293,8 @@
   </template>
 
   <!-- HALAMAN DETAIL PROYEK (2-Kolom: Detail Proyek di Kiri, Proyek Lainnya di Kanan) -->
-  <main data-route="detail-gigs" class="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-[1260px] mx-auto space-y-4">
-    <a href="gigs.html" class="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#6B7280] hover:text-[#3A5988] transition-colors">
+  <main data-route="proyek" class="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-[1260px] mx-auto space-y-4">
+    <a href="proyek.html" class="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#6B7280] hover:text-[#3A5988] transition-colors">
       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
       <span>Kembali ke Proyek</span>
     </a>
@@ -399,11 +431,27 @@
 
               <!-- Kondisi B: Sudah Pernah Melamar -->
               <template x-if="!isOwnGig(selectedGig) && hasAppliedTo(selectedGig.id)">
-                <button type="button"
-                        @click="handleWithdrawApp(selectedGig.id)"
-                        class="h-11 px-4 rounded-[8px] border border-[#B4325F]/30 bg-white hover:bg-[#FAD9E9]/40 text-[#B4325F] text-[13.5px] font-medium transition-colors cursor-pointer">
-                  Tarik Lamaran
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button"
+                          x-show="myApplicationStatus(selectedGig) !== 'accepted'"
+                          @click="handleWithdrawApp(selectedGig.id)"
+                          class="h-11 px-4 rounded-[8px] border border-[#B4325F]/30 bg-white hover:bg-[#FAD9E9]/40 text-[#B4325F] text-[13.5px] font-medium transition-colors cursor-pointer">
+                    Tarik Lamaran
+                  </button>
+                  <template x-if="myApplicationStatus(selectedGig) === 'accepted'">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <template x-for="cp in cpGigContacts(selectedGig)" :key="cp.type">
+                        <a :href="cp.href"
+                           :target="cp.type === 'wa' ? '_blank' : '_self'"
+                           :rel="cp.type === 'wa' ? 'noopener noreferrer' : null"
+                           :class="cp.type === 'wa' ? 'bg-[#1D7A56] hover:bg-[#166244]' : 'bg-[#3A5988] hover:bg-[#496DA8]'"
+                           class="h-11 px-4 rounded-[8px] text-white text-[13.5px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                          <span x-text="cp.label"></span> <span aria-hidden="true">↗</span>
+                        </a>
+                      </template>
+                    </div>
+                  </template>
+                </div>
               </template>
 
               <!-- Kondisi C: Belum Melamar -->
@@ -425,12 +473,12 @@
       <aside class="w-full lg:w-[350px] xl:w-[380px] shrink-0 space-y-4 max-sm:px-4 max-sm:pb-6">
         <div class="flex items-center justify-between px-1">
           <h2 class="text-[16px] font-bold text-[#0C1117]">Proyek Lainnya</h2>
-          <a href="gigs.html" class="text-[13px] font-medium text-[#3A5988] hover:underline">Lihat Semua →</a>
+          <a href="proyek.html" class="text-[13px] font-medium text-[#3A5988] hover:underline">Lihat Semua →</a>
         </div>
 
         <div class="space-y-4">
           <template x-for="gig in otherGigs" :key="gig.id">
-            <a :href="'detail-gigs.html?proyek=' + encodeURIComponent(gig.id)"
+            <a :href="'detail-proyek.html?proyek=' + encodeURIComponent(gig.id)"
                class="block bg-white border border-[#E3E4E9] hover:border-[#3A5A86] rounded-[12px] p-4 space-y-3 transition-all hover:shadow-md">
               <div class="flex items-start gap-3">
                 <img :src="gig.image || (gig.id === 'gig-2' || gig.id === 'gig-4' || gig.id === 'gig-6' ? 'assets/project-city.jpg' : 'assets/project-fuji.webp')"
@@ -586,6 +634,20 @@
             <label class="font-medium text-[#212224]">Deskripsi Proyek</label>
             <textarea x-model="editGigForm.description" rows="3" required class="w-full p-3 rounded-[8px] border border-[#E3E4E9]"></textarea>
           </div>
+          <div class="space-y-1.5">
+            <p class="font-medium text-[#212224]">Kontak CP <span class="text-red-500">*</span> <span class="text-[12px] font-normal text-[#6B7280]">(isi minimal satu: WhatsApp atau Email)</span></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label class="text-[12.5px] font-medium text-[#4B5563]">No. WhatsApp CP</label>
+                <input type="tel" x-model="editGigForm.ownerPhone" placeholder="081234567890" class="w-full h-10 px-3 rounded-[8px] border border-[#E3E4E9]">
+              </div>
+              <div class="space-y-1">
+                <label class="text-[12.5px] font-medium text-[#4B5563]">Email CP</label>
+                <input type="email" x-model="editGigForm.ownerEmail" placeholder="nama@perusahaan.com" class="w-full h-10 px-3 rounded-[8px] border border-[#E3E4E9]">
+              </div>
+            </div>
+          </div>
+          <p x-cloak x-show="editGigError" x-text="editGigError" role="alert" class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"></p>
           <div class="flex items-center justify-between pt-3">
             <button type="button" @click="handleDeleteGig(editingGigId)" class="text-red-600 font-medium hover:underline text-[13px] cursor-pointer">Hapus Proyek</button>
             <div class="flex items-center gap-2">

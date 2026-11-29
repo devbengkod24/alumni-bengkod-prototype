@@ -43,8 +43,8 @@
   </style>
 </head>
 <body class="h-full bg-[#EFF2F7] text-[#212224] antialiased">
-<main data-route="gigs-pelamar" x-data="bengkodGigPelamar" class="w-full flex-1 space-y-5 p-4 sm:p-6">
-  <a href="gigs.html?tab=my_gigs" class="inline-flex items-center gap-2 text-[13px] font-semibold text-[#3A5988] hover:underline">
+<main data-route="proyek" x-data="bengkodGigPelamar" class="w-full flex-1 space-y-5 p-4 sm:p-6">
+  <a href="proyek.html?tab=my_gigs" class="inline-flex items-center gap-2 text-[13px] font-semibold text-[#3A5988] hover:underline">
     <span aria-hidden="true">←</span> Kembali ke Proyek Dibuat
   </a>
 
@@ -223,12 +223,12 @@
     <form @submit.prevent="submitAccept()" class="space-y-5 p-6 sm:p-7">
       <div class="space-y-1.5">
         <h2 id="accept-title" class="text-[18px] font-bold text-[#0C1117]">Terima Pengajuan</h2>
-        <p class="text-[13.5px] text-[#6B7280]">Kirimkan pesan penerimaan dan kontak email kantor untuk <strong x-text="acceptTarget?.applicantName"></strong>.</p>
+        <p class="text-[13.5px] text-[#6B7280]">Kirimkan pesan penerimaan dan instruksi kontak CP untuk <strong x-text="acceptTarget?.applicantName"></strong>.</p>
       </div>
       <div class="space-y-2">
         <label for="accept-message" class="block text-[13px] font-semibold">Pesan penerimaan &amp; info kontak CP</label>
         <textarea id="accept-message" x-model="acceptMessage" autofocus rows="5" maxlength="500"
-                  placeholder="Contoh: Selamat! Profil Anda sesuai untuk proyek ini. Silakan kirimkan email konfirmasi ke tim@perusahaan.com untuk jadwal onboarding."
+                  placeholder="Contoh: Selamat! Profil Anda sesuai untuk proyek ini. Silakan hubungi CP melalui WhatsApp atau email yang tertera untuk jadwal onboarding."
                   class="w-full resize-y rounded-[10px] bg-[#F4F5F7] px-3.5 py-3 text-[13.5px] leading-relaxed outline-none focus:bg-white focus:ring-2 focus:ring-[#3A5988]/30"></textarea>
       </div>
       <div class="flex flex-wrap justify-end gap-2.5">

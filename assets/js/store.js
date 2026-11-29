@@ -329,7 +329,7 @@
   const SEED_KOORDINATOR = [
     { id: 1, nama: 'Dr. Ayu Lestari, M.Kom', nidn: '0612058501', email: 'ayu.lestari@dinus.ac.id', status: 'Aktif', divisi: 'Developer & Data Science', alumni_count: 250, ditugaskan: '2026-01-15' },
     { id: 2, nama: 'Bambang Nugroho, M.T', nidn: '0621098802', email: 'bambang.nugroho@dinus.ac.id', status: 'Aktif', divisi: 'Divisi Developer', alumni_count: 140, ditugaskan: '2026-02-01' },
-    { id: 3, nama: 'Rina Puspitasari, M.Cs', nidn: '0614039101', email: 'rina.puspitasari@dinus.ac.id', status: 'Menunggu Undangan', divisi: 'Divisi Data Science', alumni_count: 110, ditugaskan: '2026-10-10' }
+    { id: 3, nama: 'Rina Puspitasari, M.Cs', nidn: '0614039101', email: 'rina.puspitasari@dinus.ac.id', status: 'Aktif', divisi: 'Divisi Data Science', alumni_count: 110, ditugaskan: '2026-10-10' }
   ];
 
   const SEED_MITRA = [
@@ -749,7 +749,17 @@
 
     // --- KOORDINATOR ---
     getKoordinator() {
-      return lsGet(KEYS.KOORDINATOR, SEED_KOORDINATOR);
+      const list = lsGet(KEYS.KOORDINATOR, SEED_KOORDINATOR);
+      let berubah = false;
+      const bersih = list.map(k => {
+        if (k.status === 'Menunggu Undangan') {
+          berubah = true;
+          return { ...k, status: 'Aktif' };
+        }
+        return k;
+      });
+      if (berubah) lsSet(KEYS.KOORDINATOR, bersih);
+      return bersih;
     },
     saveKoordinator(list) {
       lsSet(KEYS.KOORDINATOR, list);
