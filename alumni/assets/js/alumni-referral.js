@@ -2,8 +2,8 @@
  * Logika referral bersama (fungsi murni, tanpa markup).
  * Dipakai:
  *   - dashboard.html           : kartu referral di feed Beranda
- *   - referral.html            : tab Jelajahi, Referral Saya, Pengajuan Terkirim
- *   - referral-pengajuan.html  : daftar pengajuan untuk satu referral milik sendiri
+ *   - lowongan.html            : tab Jelajahi, Referral Saya, Pengajuan Terkirim
+ *   - lowongan-pengajuan.html  : daftar pengajuan untuk satu referral milik sendiri
  * Data post referral ada di alumni-data.js (loadPosts / savePosts, post.jenis === "referral").
  * Bentuk data: post.referral = { perusahaan, posisi, level, batas: "YYYY-MM-DD", ditutup?: true }
  *              post.pengajuan = [{ id, authorName, authorAvatar, authorHeadline, pesan, status, masukan, waktu, no_hp, linkedin }]

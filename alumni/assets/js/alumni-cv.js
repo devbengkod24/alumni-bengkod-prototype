@@ -4,10 +4,10 @@
  *   - profil.html              : "Lihat CV" di checklist profil -> openCvPdf (PDF ATS di tab baru)
  *   - openCvViewer             : modal pratinjau web dengan pilihan ATS Standar | Modern Clean + Unduh PDF.
  *                                Pengirim tidak memilih versi; penerima yang memilih tampilan saat melihat.
- *       · dashboard.html / referral.html : "Pratinjau CV" di modal Minta Review & Referral, "Lihat CV saya"
- *       · referral-pengajuan.html        : "Lihat CV" pelamar referral
- *       · gigs.html                      : "Pratinjau CV" di modal Ajukan Minat
- *       · gigs-pelamar.html              : "Lihat CV" pelamar gigs
+ *       · dashboard.html / lowongan.html : "Pratinjau CV" di modal Minta Review & Referral, "Lihat CV saya"
+ *       · lowongan-pengajuan.html        : "Lihat CV" pelamar lowongan
+ *       · proyek.html                    : "Pratinjau CV" di modal Ajukan Minat
+ *       · proyek-pelamar.html            : "Lihat CV" pelamar proyek
  *   - cvBaseFileName           : nama berkas tanpa akhiran versi (CV_<Nama>.pdf) untuk kartu berkas
  * Butuh alumni-data.js (ALUMNI_DIRECTORY, loadStoredProjects) dan alumni-profile-data.js (INITIAL_*).
  * PDF dibuat di browser dengan html2pdf.js (dimuat saat pertama kali dibutuhkan).

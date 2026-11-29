@@ -203,8 +203,8 @@
   function buatDataAwal() {
     const db = {
       users: [
-        { id: 1, nama: 'Dr. Ayu Lestari, M.Kom', email: 'koordinator@contoh.id', password: 'koor12345', role: 'admin', status: 'verified', code: '', foto: '' },
-        { id: 1001, nama: 'Super Admin', email: 'superadmin@dinus.ac.id', password: 'super12345', role: 'superadmin', status: 'verified', code: '', foto: '' },
+        { id: 1, nama: 'Dr. Ayu Lestari, M.Kom', email: 'koordinator@contoh.id', password: 'koor12345', role: 'admin', status: 'aktif', foto: '' },
+        { id: 1001, nama: 'Super Admin', email: 'superadmin@dinus.ac.id', password: 'super12345', role: 'superadmin', status: 'aktif', foto: '' },
       ],
       tracer: [],
       cv: { academics: [], jobs: [], projects: [], internships: [], organizations: [], awards: [], courses: [], skills: [] },
@@ -241,7 +241,7 @@
         const nama = `${depan} ${belakang}`;
         const email = i === 0 ? 'rizky@contoh.id' : `${depan}.${belakang}${i}@contoh.id`.toLowerCase();
 
-        db.users.push({ id, nama, email, password: SANDI_ALUMNI, role: 'alumni', status: 'verified', code: '', foto: '' });
+        db.users.push({ id, nama, email, password: SANDI_ALUMNI, role: 'alumni', status: 'aktif', foto: '' });
 
         const tracer = {
           id, id_alumni: id, nama_alumni: nama, jns_kelamin: lk ? 'Laki-Laki' : 'Perempuan',
@@ -296,7 +296,7 @@
     ganda(12, { nama_sampingan: 'Studio Kode Lepas', peran_sampingan: 'Mobile Developer (part time)' });
 
     // Alumni demo yang belum mengisi tracer study
-    db.users.push({ id: 900, nama: 'Nadia Putri', email: 'nadia@contoh.id', password: SANDI_ALUMNI, role: 'alumni', status: 'verified', code: '', foto: '' });
+    db.users.push({ id: 900, nama: 'Nadia Putri', email: 'nadia@contoh.id', password: SANDI_ALUMNI, role: 'alumni', status: 'aktif', foto: '' });
 
     // Bank karya di Profil Saya. id_post menandai proyek yang sudah dipublikasikan di Beranda, id_gig berasal dari gig yang selesai.
     db.cv.projects.push(
@@ -407,7 +407,7 @@
     ];
 
     db.notifikasi.push(
-      { id: 4, id_user: 2, ikon: 'hand', pesan: 'Fajar Saputra mengajukan minat di "Aplikasi Mobile Absensi Karyawan".', tautan: 'gigs.html?id=2', waktu: '2026-11-02T08:00:00', dibaca: false },
+      { id: 4, id_user: 2, ikon: 'hand', pesan: 'Fajar Saputra mengajukan minat di "Aplikasi Mobile Absensi Karyawan".', tautan: 'proyek.html?id=2', waktu: '2026-11-02T08:00:00', dibaca: false },
       { id: 5, id_user: 2, ikon: 'send', pesan: 'Yoga Kurniawan meminta review dan referral untuk Backend Developer Intern.', tautan: 'beranda.html#post-6', waktu: '2026-11-02T09:15:00', dibaca: false },
     );
 
@@ -528,7 +528,7 @@
       if (adaFormat) simpan();
     }
     const extraUsers = [
-      { id: 1001, nama: 'Super Admin', email: 'superadmin@dinus.ac.id', password: 'super12345', role: 'superadmin', status: 'verified', code: '', foto: '' },
+      { id: 1001, nama: 'Super Admin', email: 'superadmin@dinus.ac.id', password: 'super12345', role: 'superadmin', status: 'aktif', foto: '' },
     ];
     let adaAkunTambahan = false;
     const tanpaMitra = db.users.filter(x => x.role !== 'mitra');
@@ -536,6 +536,16 @@
       db.users = tanpaMitra;
       adaAkunTambahan = true;
     }
+    db.users.forEach(u => {
+      if (u.status === 'verified') {
+        u.status = 'aktif';
+        adaAkunTambahan = true;
+      }
+      if (Object.prototype.hasOwnProperty.call(u, 'code')) {
+        delete u.code;
+        adaAkunTambahan = true;
+      }
+    });
     extraUsers.forEach(u => {
       if (!db.users.some(x => x.email.toLowerCase() === u.email)) {
         db.users.push(u);
@@ -610,7 +620,6 @@
   // Pergantian tahun lulus dimulai tiap 1 Maret (Semester 8 Genap); Jan-Feb masih Semester 7 Ganjil
   const batasTahunLulus = (tanggal = new Date()) => ((tanggal.getMonth() + 1) >= 3 ? tanggal.getFullYear() : tanggal.getFullYear() - 1);
   const batasAngkatanLulus = (tanggal = new Date()) => batasTahunLulus(tanggal) - 4;
-  const kodeAcak = () => String(Math.floor(100000 + Math.random() * 900000));
   const gagal = (error, field) => ({ ok: false, error, field });
   const kini = () => new Date().toISOString();
   const ms = iso => new Date(iso).getTime();
@@ -640,7 +649,7 @@
       if (!u) return gagal('Email belum terdaftar, silakan mendaftar terlebih dahulu.', 'email');
       if (u.role === 'mitra') return gagal('Akses role Mitra saat ini dinonaktifkan.', 'email');
       if (u.password !== password) return gagal('Password yang dimasukkan salah.', 'password');
-      if (u.status !== 'verified') return gagal('Akun belum diverifikasi.', 'email');
+      if (u.status === 'nonaktif') return gagal('Akun Anda saat ini berstatus nonaktif. Hubungi SuperAdmin.', 'email');
       try { localStorage.setItem(KEY_SESI, String(u.id)); } catch { /* storage diblokir */ }
       return { ok: true, user: u };
     },
@@ -697,43 +706,11 @@
       }
       const user = {
         id: idBaru(data.users), nama: bersih(nama), nim: nimNorm, no_hp: telpNorm, email: emailBersih, password,
-        role: 'alumni', status: 'verified', code: '', foto: '',
+        role: 'alumni', status: 'aktif', foto: '',
       };
       data.users.push(user);
       simpan();
       return { ok: true, user };
-    },
-
-    verifikasiOtp(email, kode) {
-      const u = akun.cariEmail(email);
-      if (!u || !u.code || u.code !== bersih(kode)) return gagal('Kode OTP salah atau sudah kedaluwarsa.', 'otp');
-      u.status = 'verified';
-      u.code = '';
-      simpan();
-      return { ok: true, user: u };
-    },
-
-    kirimUlangOtp(email) {
-      const u = akun.cariEmail(email);
-      if (!u) return gagal('Email belum terdaftar.', 'email');
-      u.code = kodeAcak();
-      simpan();
-      return { ok: true, user: u };
-    },
-
-    cekKode(email, kode) {
-      const u = akun.cariEmail(email);
-      return Boolean(u && u.code && u.code === bersih(kode));
-    },
-
-    gantiPasswordLewatKode(email, kode, password) {
-      const u = akun.cariEmail(email);
-      if (!u || !u.code || u.code !== bersih(kode)) return gagal('Kode yang Anda masukkan salah.', 'otp');
-      if (String(password).length < 8) return gagal('Password harus terdiri dari minimal 8 karakter.', 'password');
-      u.password = password;
-      u.code = '';
-      simpan();
-      return { ok: true };
     },
 
     gantiPassword(id, lama, baru) {
@@ -754,7 +731,7 @@
       return { ok: true };
     },
 
-    alumni: () => muat().users.filter(u => u.role === 'alumni' && u.status === 'verified'),
+    alumni: () => muat().users.filter(u => u.role === 'alumni' && u.status !== 'nonaktif'),
     cari: id => muat().users.find(u => u.id === Number(id)),
   };
 
@@ -1190,7 +1167,7 @@
     g.status = 'progress';
     g.pelamar.filter(a => a.status === 'menunggu').forEach(a => {
       a.status = 'ditolak';
-      beritahu(a.id_user, 'circle-x', `Tim "${g.judul}" sudah lengkap, pengajuan Anda belum diterima.`, `gigs.html?id=${g.id}`);
+      beritahu(a.id_user, 'circle-x', `Tim "${g.judul}" sudah lengkap, pengajuan Anda belum diterima.`, `proyek.html?id=${g.id}`);
     });
   }
 
@@ -1242,7 +1219,7 @@
       if (lampiran.length < 1 || lampiran.length > 2 || !lampiran.every(x => milik.includes(x))) return gagal('Lampirkan 1 sampai 2 proyek dari portofolio Anda.', 'portofolio');
       if (!OPSI.format_cv.includes(format)) return gagal('Pilih versi CV yang dilampirkan.', 'format');
       g.pelamar.push({ id: idBaru(g.pelamar), id_user: idUser, format, pesan: teks, portofolio: lampiran, status: 'menunggu', waktu: kini() });
-      beritahu(g.id_owner, 'hand', `${akun.cari(idUser).nama} mengajukan minat di "${g.judul}".`, `gigs.html?id=${g.id}`);
+      beritahu(g.id_owner, 'hand', `${akun.cari(idUser).nama} mengajukan minat di "${g.judul}".`, `proyek.html?id=${g.id}`);
       simpan();
       return { ok: true };
     },
@@ -1254,7 +1231,7 @@
       if (!a || g.id_owner !== idUser) return gagal('Hanya pemilik proyek yang bisa memilih pelamar.');
       if (g.status !== 'open' || a.status !== 'menunggu') return gagal('Pelamar ini sudah diputuskan.');
       a.status = terima ? 'diterima' : 'ditolak';
-      beritahu(a.id_user, terima ? 'circle-check' : 'circle-x', terima ? `Anda diterima di "${g.judul}". Kontak pemilik proyek sudah terbuka.` : `Pengajuan Anda di "${g.judul}" belum diterima.`, `gigs.html?id=${g.id}`);
+      beritahu(a.id_user, terima ? 'circle-check' : 'circle-x', terima ? `Anda diterima di "${g.judul}". Kontak pemilik proyek sudah terbuka.` : `Pengajuan Anda di "${g.judul}" belum diterima.`, `proyek.html?id=${g.id}`);
       if (terima && gigs.terisi(g) >= g.kuota) mulaiKerja(g);
       simpan();
       return { ok: true };
@@ -1293,7 +1270,7 @@
       const g = gigs.cari(id);
       if (g?.id_owner !== idUser || !['open', 'progress'].includes(g.status)) return gagal('Gig ini tidak bisa dibatalkan.');
       g.status = 'batal';
-      g.pelamar.filter(a => a.status !== 'ditolak').forEach(a => beritahu(a.id_user, 'circle-x', `"${g.judul}" dibatalkan oleh pemilik proyek.`, `gigs.html?id=${g.id}`));
+      g.pelamar.filter(a => a.status !== 'ditolak').forEach(a => beritahu(a.id_user, 'circle-x', `"${g.judul}" dibatalkan oleh pemilik proyek.`, `proyek.html?id=${g.id}`));
       simpan();
       return { ok: true };
     },

@@ -109,11 +109,14 @@
 
         referralModalOpen: false,
         editingPostId: null,
+        referralFormError: "",
         referralForm: {
           perusahaan: "",
           posisi: "",
           level: "Magang / Freshgrad",
           batas: "2026-12-15",
+          contactPhone: "",
+          emailKantor: "",
           isi: "",
         },
 
@@ -224,7 +227,7 @@
         },
 
         viewDetail(post) {
-          window.location.href = 'detail-referral.html?id=' + encodeURIComponent(post.id);
+          window.location.href = 'detail-lowongan.html?id=' + encodeURIComponent(post.id);
         },
 
         closeDetailModal() {
@@ -309,12 +312,16 @@
           return this.openAcceptMsgIds.includes(postId);
         },
 
-        cpMailto(post) {
-          const email = (post && post.referral && post.referral.emailKantor)
-            || "hr-referral@perusahaan.com";
-          const posisi = (post && post.referral && post.referral.posisi) || "Referral";
-          const subject = encodeURIComponent("Konfirmasi Referral - " + posisi);
-          return `mailto:${email}?subject=${subject}`;
+        cpVacancyContacts(post) {
+          const ref = (post && post.referral) || {};
+          const posisi = ref.posisi || "Referral";
+          const perusahaan = ref.perusahaan || "";
+          return buildCpContacts({
+            phone: ref.contactPhone,
+            email: ref.emailKantor,
+            waText: `Halo ${post?.authorName || ""}, saya ingin mengonfirmasi pengajuan referral posisi ${posisi}${perusahaan ? " di " + perusahaan : ""}.`,
+            mailSubject: "Konfirmasi Referral - " + posisi
+          });
         },
 
         ajukanUlang(post, app) {
@@ -392,11 +399,14 @@
 
         openEditReferralModal(post) {
           this.editingPostId = post.id;
+          this.referralFormError = "";
           this.referralForm = {
             perusahaan: post.referral.perusahaan,
             posisi: post.referral.posisi,
             level: post.referral.level,
             batas: post.referral.batas,
+            contactPhone: post.referral.contactPhone || "",
+            emailKantor: post.referral.emailKantor || "",
             isi: post.content,
           };
           this.referralModalOpen = true;
@@ -404,9 +414,15 @@
 
         submitReferralForm() {
           if (!this.referralForm.perusahaan || !this.referralForm.posisi || !this.referralForm.isi) {
-            alert("Harap lengkapi semua kolom wajib.");
+            this.referralFormError = "Harap lengkapi semua kolom wajib.";
             return;
           }
+          const cpCheck = validateCpContact(this.referralForm.contactPhone, this.referralForm.emailKantor);
+          if (!cpCheck.ok) {
+            this.referralFormError = cpCheck.error;
+            return;
+          }
+          this.referralFormError = "";
 
           if (this.editingPostId) {
             const target = this.posts.find(p => p.id === this.editingPostId);
@@ -415,6 +431,8 @@
               target.referral.posisi = this.referralForm.posisi;
               target.referral.level = this.referralForm.level;
               target.referral.batas = this.referralForm.batas;
+              target.referral.contactPhone = cpCheck.phone;
+              target.referral.emailKantor = cpCheck.email;
               target.content = this.referralForm.isi;
               if (this.selectedPost && this.selectedPost.id === target.id) {
                 this.selectedPost = target;
@@ -433,6 +451,8 @@
                 posisi: this.referralForm.posisi,
                 level: this.referralForm.level,
                 batas: this.referralForm.batas,
+                contactPhone: cpCheck.phone,
+                emailKantor: cpCheck.email,
                 ditutup: false,
               },
               pengajuan: []
@@ -503,7 +523,7 @@
                 Minta review CV dan referral dari rekan alumni, atau buka jalan perkenalan ke kantor Anda.
               </p>
             </div>
-            <a href="bagikan-referral.html"
+            <a href="bagikan-lowongan.html"
               class="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-[8px] text-[14px] font-medium text-white bg-[#3A5988] hover:bg-[#496DA8] active:bg-[#2F4B76] transition-colors cursor-pointer self-start sm:self-auto shadow-sm">
               <span class="text-base leading-none font-medium">+</span>
               <span>Bagikan Lowongan</span>
@@ -755,7 +775,7 @@
                           class="h-9 px-3.5 rounded-[8px] bg-[#F4F5F7] hover:bg-[#E7EAF0] text-[#212224] text-[13px] font-medium transition-colors">
                     Edit
                   </button>
-                  <a :href="'referral-pengajuan.html?id=' + encodeURIComponent(post.id)"
+                  <a :href="'lowongan-pengajuan.html?id=' + encodeURIComponent(post.id)"
                      class="h-9 px-4 rounded-[8px] bg-[#3A5988] hover:bg-[#496DA8] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     Manajemen Pelamar
@@ -769,7 +789,7 @@
             <div class="bg-white border border-[#E3E4E9] rounded-[12px] p-8 text-center space-y-3">
               <div class="text-[16px] font-semibold text-[#0C1117]">Belum Ada Referral yang Anda Bagikan</div>
               <p class="text-[13px] text-[#6B7280]">Bantu sesama rekan alumni laboratorium Bengkel Koding dengan membagikan lowongan internal kantor Anda.</p>
-              <a href="bagikan-referral.html" class="inline-flex items-center justify-center h-10 px-5 rounded-[8px] bg-[#3A5988] hover:bg-[#496DA8] text-white text-[14px] font-medium">+ Bagikan Lowongan Pertama</a>
+              <a href="bagikan-lowongan.html" class="inline-flex items-center justify-center h-10 px-5 rounded-[8px] bg-[#3A5988] hover:bg-[#496DA8] text-white text-[14px] font-medium">+ Bagikan Lowongan Pertama</a>
             </div>
           </template>
         </div>
@@ -844,7 +864,7 @@
                     <p x-show="isAcceptMsgOpen(item.post.id)"
                        x-cloak
                        class="mt-0.5 text-[13.5px] leading-relaxed text-[#0C1117]"
-                       x-text="item.app.masukan || 'Selamat! Pengajuan referral Anda diterima. Silakan hubungi CP melalui email kantor.'"></p>
+                       x-text="item.app.masukan || 'Selamat! Pengajuan referral Anda diterima. Silakan hubungi CP melalui kontak yang tersedia.'"></p>
                   </div>
                 </template>
               </div>
@@ -862,9 +882,17 @@
                     </button>
                   </template>
                   <template x-if="isAppAccepted(item.app)">
-                    <a :href="cpMailto(item.post)" class="h-9 px-3.5 rounded-[8px] bg-[#3A5988] hover:bg-[#496DA8] text-white text-[13px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer">
-                      Hubungi CP <span aria-hidden="true">↗</span>
-                    </a>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <template x-for="cp in cpVacancyContacts(item.post)" :key="cp.type">
+                        <a :href="cp.href"
+                           :target="cp.type === 'wa' ? '_blank' : '_self'"
+                           :rel="cp.type === 'wa' ? 'noopener noreferrer' : null"
+                           :class="cp.type === 'wa' ? 'bg-[#1D7A56] hover:bg-[#166244]' : 'bg-[#3A5988] hover:bg-[#496DA8]'"
+                           class="h-9 px-3.5 rounded-[8px] text-white text-[13px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer">
+                          <span x-text="cp.label"></span> <span aria-hidden="true">↗</span>
+                        </a>
+                      </template>
+                    </div>
                   </template>
                   <span class="h-9 px-4 rounded-[8px] text-[13px] font-semibold inline-flex items-center"
                         :class="{
@@ -1208,14 +1236,24 @@
               <input type="date" x-model="referralForm.batas" required class="w-full h-10 px-3 rounded-[8px] border border-[#E3E4E9]">
             </div>
           </div>
-          <div class="space-y-1">
-            <label class="font-medium text-[#212224]">Email Kantor Pereview <span class="text-[#6B7280] font-normal">(opsional)</span></label>
-            <input type="email" x-model="referralForm.emailKantor" placeholder="nama@perusahaan.com" class="w-full h-10 px-3 rounded-[8px] border border-[#E3E4E9]">
+          <div class="space-y-1.5">
+            <p class="font-medium text-[#212224]">Kontak CP <span class="text-red-500">*</span> <span class="text-[12px] font-normal text-[#6B7280]">(isi minimal satu: WhatsApp atau Email)</span></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label class="text-[12.5px] font-medium text-[#4B5563]">No. WhatsApp CP</label>
+                <input type="tel" x-model="referralForm.contactPhone" placeholder="081234567890" class="w-full h-10 px-3 rounded-[8px] border border-[#E3E4E9]">
+              </div>
+              <div class="space-y-1">
+                <label class="text-[12.5px] font-medium text-[#4B5563]">Email CP</label>
+                <input type="email" x-model="referralForm.emailKantor" placeholder="nama@perusahaan.com" class="w-full h-10 px-3 rounded-[8px] border border-[#E3E4E9]">
+              </div>
+            </div>
           </div>
           <div class="space-y-1">
             <label class="font-medium text-[#212224]">Pesan & Kriteria Utama <span class="text-red-500">*</span></label>
             <textarea x-model="referralForm.isi" rows="4" required placeholder="Sebutkan kriteria kualifikasi, link info, atau tips melamar..." class="w-full p-3 rounded-[8px] border border-[#E3E4E9] resize-none"></textarea>
           </div>
+          <p x-cloak x-show="referralFormError" x-text="referralFormError" role="alert" class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"></p>
           <div class="flex items-center justify-end gap-2.5 pt-3">
             <button type="button" @click="referralModalOpen = false" class="h-10 px-4 rounded-[8px] border border-[#E3E4E9] text-[#212224] hover:bg-[#F4F5F7] font-medium cursor-pointer">Batal</button>
             <button type="submit" class="h-10 px-5 rounded-[8px] bg-[#3A5988] text-white font-medium hover:bg-[#496DA8] cursor-pointer">Simpan Perubahan</button>

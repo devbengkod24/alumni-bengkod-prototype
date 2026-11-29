@@ -26,32 +26,34 @@ const jawaban = {
   status: 'Wiraswasta', bidang_job: 'Infokom', jns_job: 'Wirausaha', nama_job: 'Toko Kode', jabatan_job: 'Founder', lingkup_job: 'Nasional',
 };
 
-// Login, daftar, dan OTP
+// Login, klaim akun (tanpa OTP), dan ganti password mandiri
 reset();
 assert.equal(akun.masuk('koordinator@contoh.id', 'koor12345').user.role, 'admin');
 assert.equal(akun.masuk('rizky@contoh.id', 'salah').field, 'password');
 assert.equal(akun.masuk('tidakada@contoh.id', 'x').field, 'email');
-const baru = akun.daftar({ nama: 'Uji', email: 'uji@contoh.id', password: 'rahasia1' });
+const kandidat = akun.nimContoh(2);
+assert.ok(kandidat.length >= 2);
+const baru = akun.daftar({ nama: 'Uji', nim: kandidat[0].nim, no_telp: kandidat[0].no_hp, email: 'uji@contoh.id', password: 'rahasia1' });
+assert.equal(baru.ok, true);
 assert.equal(baru.user.role, 'alumni');
-assert.equal(akun.daftar({ nama: 'Uji', email: 'UJI@contoh.id', password: 'rahasia1' }).field, 'email');
-assert.equal(akun.daftar({ nama: 'Pendek', email: 'p@contoh.id', password: '123' }).field, 'password');
-assert.equal(akun.masuk('uji@contoh.id', 'rahasia1').perluOtp, true);
-assert.equal(akun.verifikasiOtp('uji@contoh.id', '000000').ok, false);
-assert.equal(akun.verifikasiOtp('uji@contoh.id', baru.user.code).ok, true);
+assert.equal(baru.user.status, 'aktif');
+assert.equal(baru.user.code, undefined);
+assert.equal(akun.daftar({ nama: 'Uji', nim: kandidat[1].nim, no_telp: kandidat[1].no_hp, email: 'UJI@contoh.id', password: 'rahasia1' }).field, 'email');
+assert.equal(akun.daftar({ nama: 'Pendek', nim: kandidat[1].nim, no_telp: kandidat[1].no_hp, email: 'p@contoh.id', password: '123' }).field, 'password');
 assert.equal(akun.masuk('uji@contoh.id', 'rahasia1').ok, true);
 
-// Lupa password
-const kode = akun.kirimUlangOtp('rizky@contoh.id').user.code;
-assert.equal(akun.cekKode('rizky@contoh.id', kode), true);
-assert.equal(akun.gantiPasswordLewatKode('rizky@contoh.id', kode, 'sandibaru').ok, true);
-assert.equal(akun.masuk('rizky@contoh.id', 'alumni123').ok, false);
+// Ganti password mandiri tanpa OTP/email
 assert.equal(akun.gantiPassword(RIZKY, 'keliru', 'sandilain').field, 'lama');
+assert.equal(akun.gantiPassword(RIZKY, 'alumni123', 'sandibaru').ok, true);
+assert.equal(akun.masuk('rizky@contoh.id', 'alumni123').ok, false);
+assert.equal(akun.masuk('rizky@contoh.id', 'sandibaru').ok, true);
 
 // First login: akun baru dan akun demo Nadia belum punya data, Rizky sudah
 reset();
 assert.equal(tracer.milik(NADIA), null);
 assert.ok(tracer.milik(RIZKY));
-assert.equal(tracer.milik(akun.daftar({ nama: 'Baru', email: 'baru@contoh.id', password: 'rahasia1' }).user.id), null);
+const kBaru = akun.nimContoh(1)[0];
+assert.equal(tracer.milik(akun.daftar({ nama: 'Baru', nim: kBaru.nim, no_telp: kBaru.no_hp, email: 'baru@contoh.id', password: 'rahasia1' }).user.id), null);
 
 // Tracer menaikkan angka terdeteksi dan status Wiraswasta ikut terhitung
 reset();

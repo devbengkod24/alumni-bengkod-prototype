@@ -69,9 +69,9 @@ function alumniPostActions() {
     reportReason: '',
     reportError: '',
     attachmentTypes: {
-      karya: { label: 'Karya', category: 'Karya & Showcase', board: 'showcase.html', boardLabel: 'Karya Alumni' },
-      gigs: { label: 'Proyek', category: 'Proyek', board: 'gigs.html', boardLabel: 'Proyek' },
-      referral: { label: 'Lowongan', category: 'Referral', board: 'referral.html', boardLabel: 'Lowongan' }
+      karya: { label: 'Karya', category: 'Karya & Showcase', board: 'karya.html', boardLabel: 'Karya' },
+      gigs: { label: 'Proyek', category: 'Proyek', board: 'proyek.html', boardLabel: 'Proyek' },
+      referral: { label: 'Lowongan', category: 'Referral', board: 'lowongan.html', boardLabel: 'Lowongan' }
     },
 
     scrollToLinkedPost(card) {

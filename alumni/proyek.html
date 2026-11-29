@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gigs & Proyek | Portal Alumni Bengkel Koding UDINUS</title>
+  <title>Proyek | Portal Alumni Bengkel Koding UDINUS</title>
   <meta name="description" content="Papan kolaborasi side-project, tender freelance, dan rekrutmen tim internal antar-alumni Bengkel Koding.">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="assets/js/alumni-data.js"></script>
@@ -120,6 +120,7 @@
         editGigModalOpen: false,
         editingGigId: null,
         editGigForm: {},
+        editGigError: "",
 
         categoryOptions: [
           { value: "", label: "Semua Kategori" },
@@ -194,7 +195,7 @@
         },
 
         viewDetail(gig) {
-          window.location.href = 'detail-gigs.html?proyek=' + encodeURIComponent(gig.id);
+          window.location.href = 'detail-proyek.html?proyek=' + encodeURIComponent(gig.id);
         },
 
         closeDetailModal() {
@@ -361,11 +362,14 @@
           return this.openAcceptMsgGigIds.includes(gigId);
         },
 
-        cpGigMailto(gig, app) {
-          const email = (gig && gig.ownerEmail) || "tim@perusahaan.com";
+        cpGigContacts(gig, app) {
           const title = (gig && gig.title) || (app && app.gigTitle) || "Proyek Alumni";
-          const subject = encodeURIComponent("Konfirmasi Proyek - " + title);
-          return `mailto:${email}?subject=${subject}`;
+          return buildCpContacts({
+            phone: gig && gig.ownerPhone,
+            email: gig && gig.ownerEmail,
+            waText: `Halo ${gig?.ownerName || ""}, saya ingin mengonfirmasi keikutsertaan di proyek "${title}".`,
+            mailSubject: "Konfirmasi Proyek - " + title
+          });
         },
 
         isGigClosed(gig) {
@@ -401,6 +405,7 @@
 
         openEditGigModal(gig) {
           this.editingGigId = gig.id;
+          this.editGigError = "";
           this.editGigForm = {
             title: gig.title,
             category: gig.category,
@@ -411,6 +416,8 @@
             rolesNeeded: (gig.rolesNeeded || []).join(", "),
             techStack: (gig.techStack || []).join(", "),
             description: gig.description,
+            ownerPhone: gig.ownerPhone || "",
+            ownerEmail: gig.ownerEmail || "",
           };
           this.editGigModalOpen = true;
         },
@@ -419,6 +426,12 @@
           const target = loadBoardGigs().find(g => g.id === this.editingGigId);
           if (!this.isOwnGig(target)) return;
           const form = this.editGigForm;
+          const cpCheck = validateCpContact(form.ownerPhone, form.ownerEmail);
+          if (!cpCheck.ok) {
+            this.editGigError = cpCheck.error;
+            return;
+          }
+          this.editGigError = "";
           const updated = {
             ...target,
             title: form.title,
@@ -429,7 +442,9 @@
             deadline: form.deadline,
             rolesNeeded: form.rolesNeeded.split(",").map(r => r.trim()).filter(Boolean),
             techStack: form.techStack.split(",").map(t => t.trim()).filter(Boolean),
-            description: form.description
+            description: form.description,
+            ownerPhone: cpCheck.phone,
+            ownerEmail: cpCheck.email
           };
           if (!saveBoardGig(updated)) {
             this.setToast("Perubahan proyek gagal disimpan.");
@@ -485,7 +500,7 @@
         <div class="space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 class="text-[26px] font-semibold text-[#0C1117] tracking-[-0.01em]">Gigs & Proyek</h1>
+              <h1 class="text-[26px] font-semibold text-[#0C1117] tracking-[-0.01em]">Proyek</h1>
               <p class="text-[13px] text-[#6B7280] mt-1 font-normal">
                 Papan kolaborasi side-project, tender freelance, dan rekrutmen tim internal antar-alumni Bengkel Koding.
               </p>
@@ -728,7 +743,7 @@
                           class="h-9 px-3.5 rounded-[8px] border border-[#E3E4E9] bg-white hover:bg-[#F4F5F7] text-[#212224] text-[13px] font-medium transition-colors">
                     Edit
                   </button>
-                  <a :href="'gigs-pelamar.html?id=' + encodeURIComponent(gig.id)"
+                  <a :href="'proyek-pelamar.html?id=' + encodeURIComponent(gig.id)"
                      class="h-9 px-4 rounded-[8px] bg-[#3A5988] hover:bg-[#496DA8] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     Manajemen Pelamar
@@ -820,7 +835,7 @@
                     <p x-show="isGigAcceptMsgOpen(app.gigId)"
                        x-cloak
                        class="mt-0.5 text-[13.5px] leading-relaxed text-[#0C1117]"
-                       x-text="app.acceptanceMessage || 'Selamat! Pengajuan Anda pada proyek ini diterima. Silakan hubungi CP melalui email kantor.'"></p>
+                       x-text="app.acceptanceMessage || 'Selamat! Pengajuan Anda pada proyek ini diterima. Silakan hubungi CP melalui kontak yang tersedia.'"></p>
                   </div>
                 </template>
               </div>
@@ -838,9 +853,17 @@
                     </button>
                   </template>
                   <template x-if="applicantStatus(app) === 'accepted'">
-                    <a :href="cpGigMailto(gigs.find(g => g.id === app.gigId), app)" class="h-9 px-3.5 rounded-[8px] bg-[#3A5988] hover:bg-[#496DA8] text-white text-[13px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer">
-                      Hubungi CP <span aria-hidden="true">↗</span>
-                    </a>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <template x-for="cp in cpGigContacts(gigs.find(g => g.id === app.gigId), app)" :key="cp.type">
+                        <a :href="cp.href"
+                           :target="cp.type === 'wa' ? '_blank' : '_self'"
+                           :rel="cp.type === 'wa' ? 'noopener noreferrer' : null"
+                           :class="cp.type === 'wa' ? 'bg-[#1D7A56] hover:bg-[#166244]' : 'bg-[#3A5988] hover:bg-[#496DA8]'"
+                           class="h-9 px-3.5 rounded-[8px] text-white text-[13px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer">
+                          <span x-text="cp.label"></span> <span aria-hidden="true">↗</span>
+                        </a>
+                      </template>
+                    </div>
                   </template>
                   <span class="h-9 px-4 rounded-[8px] text-[13px] font-semibold inline-flex items-center"
                         :class="{
@@ -1227,6 +1250,20 @@
             <label class="font-medium text-[#212224]">Deskripsi Proyek</label>
             <textarea x-model="editGigForm.description" rows="3" required class="w-full p-3 rounded-[8px] border border-[#E3E4E9]"></textarea>
           </div>
+          <div class="space-y-1.5">
+            <p class="font-medium text-[#212224]">Kontak CP <span class="text-red-500">*</span> <span class="text-[12px] font-normal text-[#6B7280]">(isi minimal satu: WhatsApp atau Email)</span></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label class="text-[12.5px] font-medium text-[#4B5563]">No. WhatsApp CP</label>
+                <input type="tel" x-model="editGigForm.ownerPhone" placeholder="081234567890" class="w-full h-10 px-3 rounded-[8px] border border-[#E3E4E9]">
+              </div>
+              <div class="space-y-1">
+                <label class="text-[12.5px] font-medium text-[#4B5563]">Email CP</label>
+                <input type="email" x-model="editGigForm.ownerEmail" placeholder="nama@perusahaan.com" class="w-full h-10 px-3 rounded-[8px] border border-[#E3E4E9]">
+              </div>
+            </div>
+          </div>
+          <p x-cloak x-show="editGigError" x-text="editGigError" role="alert" class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"></p>
           <div class="flex items-center justify-between pt-3">
             <button type="button" @click="handleDeleteGig(editingGigId)" class="text-red-600 font-medium hover:underline text-[13px] cursor-pointer">Hapus Proyek</button>
             <div class="flex items-center gap-2">

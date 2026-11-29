@@ -33,9 +33,9 @@
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 </head>
 <body class="min-h-full bg-[#EFF2F7] font-sans text-[#212224] antialiased">
-<main class="min-w-0 text-[#212224]" data-route="referral" x-data="bengkodReferralPengajuan()" x-init="init()">
+<main class="min-w-0 text-[#212224]" data-route="lowongan" x-data="bengkodReferralPengajuan()" x-init="init()">
   <div class="mx-auto w-full max-w-4xl space-y-5">
-    <a href="referral.html?tab=saya" class="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3A5988] hover:underline">
+    <a href="lowongan.html?tab=saya" class="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3A5988] hover:underline">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       Kembali ke Referral Saya
     </a>
@@ -45,7 +45,7 @@
       <p class="text-[16px] font-semibold text-[#0C1117]">Lowongan referral tidak ditemukan</p>
       <p class="text-[13px] text-[#6B7280]">Lowongan ini sudah dihapus atau bukan referral yang Anda bagikan.</p>
       <div class="pt-2">
-        <a href="referral.html?tab=saya" class="inline-flex items-center justify-center h-9 px-4 rounded-[8px] bg-[#3A5988] hover:bg-[#496DA8] text-white text-[13px] font-semibold transition-colors">
+        <a href="lowongan.html?tab=saya" class="inline-flex items-center justify-center h-9 px-4 rounded-[8px] bg-[#3A5988] hover:bg-[#496DA8] text-white text-[13px] font-semibold transition-colors">
           Kembali ke Referral Saya
         </a>
       </div>
@@ -77,7 +77,7 @@
                 </p>
               </div>
             </div>
-            <a :href="'detail-referral.html?id=' + encodeURIComponent(post.id)"
+            <a :href="'detail-lowongan.html?id=' + encodeURIComponent(post.id)"
                class="h-9 px-4 rounded-[8px] bg-[#F4F5F7] hover:bg-[#E7EAF0] text-[#212224] text-[13px] font-medium inline-flex items-center justify-center shrink-0 transition-colors">
               Lihat Detail Lowongan
             </a>
@@ -406,10 +406,10 @@
         this.terimaTarget = pelamar;
         const posisi = (this.post && this.post.referral && this.post.referral.posisi) || "posisi ini";
         const perusahaan = (this.post && this.post.referral && this.post.referral.perusahaan) || "perusahaan kami";
-        const emailKantor = (this.post && this.post.referral && this.post.referral.emailKantor) || "hr-referral@perusahaan.com";
+        const cpDesc = describeCpTargets(this.post?.referral?.contactPhone, this.post?.referral?.emailKantor);
         this.terimaPesan = (this.normalizeStatus(pelamar.status) === "diterima" && pelamar.masukan)
           ? pelamar.masukan
-          : `Selamat ${pelamar.authorName}! Profil Anda sesuai untuk posisi ${posisi} di ${perusahaan}. Silakan kirimkan email konfirmasi ke ${emailKantor} untuk koordinasi penerusan CV ke tim rekrutmen.`;
+          : `Selamat ${pelamar.authorName}! Profil Anda sesuai untuk posisi ${posisi} di ${perusahaan}. Silakan hubungi CP melalui ${cpDesc} untuk koordinasi penerusan CV ke tim rekrutmen.`;
         this.$refs.terimaDialog.showModal();
       },
 

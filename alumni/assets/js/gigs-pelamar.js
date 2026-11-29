@@ -146,7 +146,8 @@ function bengkodGigPelamar() {
       if (gigApplicantStatus(app) !== "pending") return;
       this.acceptTarget = app;
       const title = (this.gig && this.gig.title) || "proyek ini";
-      this.acceptMessage = `Selamat ${app.applicantName}! Profil Anda sesuai untuk berkolaborasi di ${title}. Silakan kirimkan email konfirmasi ke tim@perusahaan.com untuk jadwal onboarding.`;
+      const cpDesc = describeCpTargets(this.gig?.ownerPhone, this.gig?.ownerEmail);
+      this.acceptMessage = `Selamat ${app.applicantName}! Profil Anda sesuai untuk berkolaborasi di ${title}. Silakan hubungi CP melalui ${cpDesc} untuk jadwal onboarding.`;
       this.$refs.acceptDialog.showModal();
     },
 

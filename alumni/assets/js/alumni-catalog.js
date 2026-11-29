@@ -220,6 +220,8 @@ const GIG_EXAMPLES = [
     ownerId: "rizky-pratama",
     ownerName: "Rizky Pratama",
     ownerRole: "Mobile Tech Lead", image: "assets/project-fuji.webp",
+    ownerPhone: "081234561001",
+    ownerEmail: "rizky.pratama@alumni.bengkod.id",
     budgetRange: "Rp 3.000.000 - Rp 5.000.000",
     deadline: "2026-12-15",
     postedDate: "2026-11-01",
@@ -237,6 +239,7 @@ const GIG_EXAMPLES = [
     ownerId: "dimas-wahyu",
     ownerName: "Dimas Wahyu Prabowo",
     ownerRole: "Software Architect", image: "assets/project-city.jpg",
+    ownerPhone: "081234561002",
     budgetRange: "> Rp 5.000.000",
     deadline: "2026-12-28",
     postedDate: "2026-10-28",
@@ -254,6 +257,7 @@ const GIG_EXAMPLES = [
     ownerId: "clarista-amanda",
     ownerName: "Clarista Amanda Putri",
     ownerRole: "Product Designer", image: "assets/project-fuji.webp",
+    ownerEmail: "clarista.amanda@alumni.bengkod.id",
     budgetRange: "Rp 1.000.000 - Rp 3.000.000",
     deadline: "2026-11-30",
     postedDate: "2026-11-05",
@@ -271,6 +275,8 @@ const GIG_EXAMPLES = [
     ownerId: "rafi-fadhilah",
     ownerName: "Rafi Fadhilah",
     ownerRole: "Frontend Specialist", image: "assets/project-city.jpg",
+    ownerPhone: "081234561004",
+    ownerEmail: "rafi.fadhilah@alumni.bengkod.id",
     budgetRange: "Rp 3.000.000 - Rp 5.000.000",
     deadline: "2026-12-20",
     postedDate: "2026-11-02",
@@ -298,6 +304,7 @@ const GIG_EXAMPLES = [
     ownerId: "bagas-arya",
     ownerName: "Bagas Arya",
     ownerRole: "ML Engineer", image: "assets/project-fuji.webp",
+    ownerPhone: "081398765432",
     ownerEmail: "bagas.arya@bukalapak.com",
     budgetRange: "> Rp 5.000.000",
     deadline: "2027-01-15",
@@ -326,6 +333,7 @@ const GIG_EXAMPLES = [
     ownerId: "fajar-nugraha",
     ownerName: "Fajar Nugraha",
     ownerRole: "QA Lead", image: "assets/project-city.jpg",
+    ownerEmail: "fajar.nugraha@dana.id",
     budgetRange: "< Rp 1.000.000",
     deadline: "2026-11-25",
     postedDate: "2026-10-15",
@@ -343,6 +351,8 @@ const GIG_EXAMPLES = [
     ownerId: "aisha-dwi-rahmawati",
     ownerName: "Aisha Dwi Rahmawati",
     ownerRole: "Lab Bengkel Koding", image: "assets/project-fuji.webp",
+    ownerPhone: "081234567890",
+    ownerEmail: "aisha.rahmawati@tokopedia.com",
     budgetRange: "Rp 3.000.000 - Rp 5.000.000",
     deadline: "2027-01-30",
     postedDate: "2026-11-10",
@@ -371,6 +381,7 @@ const GIG_EXAMPLES = [
     ownerId: "dimas-wahyu-prabowo",
     ownerName: "Dimas Wahyu Prabowo",
     ownerRole: "Software Architect", image: "assets/project-city.jpg",
+    ownerPhone: "081255667788",
     budgetRange: "Rp 2.000.000 - Rp 3.500.000",
     deadline: "2026-12-28",
     postedDate: "2026-11-14",
@@ -404,6 +415,8 @@ const VACANCY_EXAMPLES = [
       posisi: "Frontend Engineer",
       level: "Junior (1-2 tahun)",
       batas: "2026-12-10",
+      contactPhone: "081211223344",
+      emailKantor: "hendrawan.putra@tokopedia.com",
       ditutup: false,
     },
     pengajuan: [
@@ -427,6 +440,7 @@ const VACANCY_EXAMPLES = [
       posisi: "Backend Engineer",
       level: "Mid Level",
       batas: "2026-12-20",
+      contactPhone: "081255667788",
       ditutup: false,
     },
     pengajuan: [
@@ -450,6 +464,7 @@ const VACANCY_EXAMPLES = [
       posisi: "Product Design Intern",
       level: "Magang / Freshgrad",
       batas: "2026-11-30",
+      emailKantor: "clarista.amanda@gojek.com",
       ditutup: false,
     },
     pengajuan: []
@@ -464,6 +479,7 @@ const VACANCY_EXAMPLES = [
       posisi: "Data Scientist",
       level: "Junior (1-2 tahun)",
       batas: "2026-12-05",
+      emailKantor: "bagas.arya@bukalapak.com",
       ditutup: false,
     },
     pengajuan: []
@@ -478,6 +494,7 @@ const VACANCY_EXAMPLES = [
       posisi: "SDET Engineer",
       level: "Mid Level",
       batas: "2026-11-15",
+      emailKantor: "fajar.nugraha@dana.id",
       ditutup: true,
     },
     pengajuan: []
@@ -492,6 +509,8 @@ const VACANCY_EXAMPLES = [
       posisi: "Fullstack Engineer (Payment)",
       level: "Junior (1-2 tahun)",
       batas: "2026-12-30",
+      contactPhone: "081234567890",
+      emailKantor: "aisha.rahmawati@tokopedia.com",
       ditutup: false,
     },
     pengajuan: [
@@ -727,11 +746,11 @@ function latestBoardGigs() {
 }
 
 function boardGigLink(gig) {
-  return `gigs.html?gig=${encodeURIComponent(gig.id)}`;
+  return `proyek.html?gig=${encodeURIComponent(gig.id)}`;
 }
 
 function boardVacancyLink(id) {
-  return `referral.html?lowongan=${encodeURIComponent(id)}`;
+  return `lowongan.html?lowongan=${encodeURIComponent(id)}`;
 }
 
 function dashboardAttachmentOptions(kind, profile) {
@@ -750,4 +769,46 @@ function dashboardAttachmentOptions(kind, profile) {
   return loadBoardVacancies().filter(ownedByName).map(({ id, referral }) => ({
     id, title: referral.posisi, detail: referral.perusahaan, link: boardVacancyLink(id)
   }));
+}
+
+function validateCpContact(phone, email) {
+  const cleanPhone = String(phone || "").trim();
+  const cleanEmail = String(email || "").trim();
+  if (!cleanPhone && !cleanEmail) {
+    return { ok: false, error: "Isi minimal satu kontak CP (No. WhatsApp atau Email)." };
+  }
+  if (cleanPhone && cleanPhone.replace(/\D/g, "").length < 8) {
+    return { ok: false, error: "Nomor WhatsApp CP minimal 8 digit angka." };
+  }
+  if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return { ok: false, error: "Format Email CP tidak valid." };
+  }
+  return { ok: true, phone: cleanPhone, email: cleanEmail };
+}
+
+function buildCpContacts({ phone, email, waText, mailSubject }) {
+  const list = [];
+  const cleanPhone = String(phone || "").trim();
+  const cleanEmail = String(email || "").trim();
+  if (cleanPhone) {
+    const waHref = typeof formatWaUrl === "function" ? formatWaUrl(cleanPhone, waText || "") : "";
+    if (waHref) list.push({ type: "wa", label: "WhatsApp CP", href: waHref });
+  }
+  if (cleanEmail) {
+    list.push({
+      type: "email",
+      label: "Email CP",
+      href: `mailto:${cleanEmail}?subject=${encodeURIComponent(mailSubject || "Konfirmasi Lamaran")}`
+    });
+  }
+  return list;
+}
+
+function describeCpTargets(phone, email) {
+  const cleanPhone = String(phone || "").trim();
+  const cleanEmail = String(email || "").trim();
+  if (cleanPhone && cleanEmail) return `WhatsApp (${cleanPhone}) atau email ${cleanEmail}`;
+  if (cleanPhone) return `WhatsApp (${cleanPhone})`;
+  if (cleanEmail) return `email ${cleanEmail}`;
+  return "kontak CP pembuat yang tersedia";
 }

@@ -5,18 +5,18 @@
     "direktori.html": ["Direktori Alumni"],
     "detail.html": ["Profil Alumni", "direktori.html"],
     "profil-alumni.html": ["Profil Alumni", "direktori.html"],
-    "showcase.html": ["Karya"],
-    "detail-karya.html": ["Detail Karya", "showcase.html"],
-    "detail-proyek.html": ["Detail Karya", "showcase.html"],
-    "launch-karya.html": ["Publikasikan Karya", "showcase.html"],
-    "gigs.html": ["Proyek"],
-    "detail-gigs.html": ["Detail Proyek", "gigs.html"],
-    "lempar-proyek.html": ["Publikasikan Proyek", "gigs.html"],
-    "gigs-pelamar.html": ["Pelamar Proyek", "gigs.html"],
-    "referral.html": ["Lowongan"],
-    "detail-referral.html": ["Detail Lowongan", "referral.html"],
-    "bagikan-referral.html": ["Bagikan Lowongan", "referral.html"],
-    "referral-pengajuan.html": ["Pengajuan Lowongan", "referral.html"],
+    "karya.html": ["Karya"],
+    "detail-karya.html": ["Detail Karya", "karya.html"],
+    "detail-portofolio.html": ["Detail Karya", "karya.html"],
+    "launch-karya.html": ["Publikasikan Karya", "karya.html"],
+    "proyek.html": ["Proyek"],
+    "detail-proyek.html": ["Detail Proyek", "proyek.html"],
+    "lempar-proyek.html": ["Publikasikan Proyek", "proyek.html"],
+    "proyek-pelamar.html": ["Pelamar Proyek", "proyek.html"],
+    "lowongan.html": ["Lowongan"],
+    "detail-lowongan.html": ["Detail Lowongan", "lowongan.html"],
+    "bagikan-lowongan.html": ["Bagikan Lowongan", "lowongan.html"],
+    "lowongan-pengajuan.html": ["Pengajuan Lowongan", "lowongan.html"],
     "data-cv.html": ["Data CV"],
     "kategori-cv.html": ["Kelola Data CV", "data-cv.html"],
     "profil.html": ["Profil Saya"],
@@ -51,7 +51,7 @@
   };
   const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
   const groups = [
-    ["Menu Utama", [["dashboard.html", "home"], ["direktori.html", "people"], ["showcase.html", "folder"], ["gigs.html", "case"], ["referral.html", "work"]]],
+    ["Menu Utama", [["dashboard.html", "home"], ["direktori.html", "people"], ["karya.html", "folder"], ["proyek.html", "case"], ["lowongan.html", "work"]]],
     ["Lainnya", [["data-cv.html", "file"], ["profil.html", "person"]]]
   ];
   const ALUMNI_NAV = {
@@ -77,23 +77,23 @@
       kind: "referral",
       title: "Yoga Kurniawan meminta review dan referral untuk Backend Developer Intern di PT Solusi Digital Jateng.",
       meta: "Pengajuan referral baru · 4 Nov 2026",
-      href: "referral.html",
+      href: "lowongan.html",
       unread: true
     },
     {
       id: "notif-2",
       kind: "gigs",
       title: "Kirana Maheswari mengajukan minat di Sistem Presensi QR Code Mobile App untuk Event Komunitas.",
-      meta: "Pelamar gigs baru · 3 Nov 2026",
-      href: "gigs.html",
+      meta: "Pelamar proyek baru · 3 Nov 2026",
+      href: "proyek.html",
       unread: true
     },
     {
       id: "notif-3",
       kind: "gigs",
       title: "Dimas Aryo mengajukan minat di Sistem Presensi QR Code Mobile App untuk Event Komunitas.",
-      meta: "Pelamar gigs baru · 2 Nov 2026",
-      href: "gigs.html",
+      meta: "Pelamar proyek baru · 2 Nov 2026",
+      href: "proyek.html",
       unread: true
     },
     {
@@ -200,7 +200,7 @@
     let [title, parent] = routes[file] || ["Halaman Alumni"];
     let profileHref = "";
     const alumniId = new URLSearchParams(search).get("alumni");
-    if (file === "detail-proyek.html" && alumniId) {
+    if (file === "detail-portofolio.html" && alumniId) {
       title = "Detail Proyek";
       parent = "direktori.html";
       profileHref = "detail.html?id=" + encodeURIComponent(alumniId);

@@ -122,18 +122,18 @@ function alumniHref(link) {
   if (link === "/") return `${root}index.html`;
   if (link === "/dashboard/alumni" || link === "/dashboard/alumni/beranda") return `${base}dashboard.html`;
   if (link === "/dashboard/alumni/direktori") return `${base}direktori.html`;
-  if (link === "/dashboard/alumni/showcase") return `${base}showcase.html`;
+  if (link === "/dashboard/alumni/showcase") return `${base}karya.html`;
   if (link === "/dashboard/alumni/launch-karya") return `${base}launch-karya.html`;
-  if (link === "/dashboard/alumni/gigs") return `${base}gigs.html`;
+  if (link === "/dashboard/alumni/gigs") return `${base}proyek.html`;
   if (link === "/dashboard/alumni/lempar-proyek") return `${base}lempar-proyek.html`;
-  if (link === "/dashboard/alumni/referral") return `${base}referral.html`;
-  if (link === "/dashboard/alumni/bagikan-referral") return `${base}bagikan-referral.html`;
-  if (link === "/dashboard/alumni/referral-pengajuan") return `${base}referral-pengajuan.html`;
+  if (link === "/dashboard/alumni/referral") return `${base}lowongan.html`;
+  if (link === "/dashboard/alumni/bagikan-referral") return `${base}bagikan-lowongan.html`;
+  if (link === "/dashboard/alumni/referral-pengajuan") return `${base}lowongan-pengajuan.html`;
   if (link === "/dashboard/alumni/data-cv" || link === "/dashboard/alumni/generate-cv") return `${base}data-cv.html`;
   if (link === "/dashboard/alumni/pengaturan") return `${base}pengaturan.html`;
   if (link === "/dashboard/alumni/profil" || link.startsWith("/dashboard/alumni/profil?")) return `${base}profil.html` + (link.includes("?") ? link.slice(link.indexOf("?")) : "");
   if (link === "/dashboard/alumni/detail") return `${base}detail.html`;
-  if (link === "/dashboard/alumni/detail-proyek" || link === "/dashboard/alumni/proyek") return `${base}detail-proyek.html`;
+  if (link === "/dashboard/alumni/detail-proyek" || link === "/dashboard/alumni/proyek") return `${base}detail-portofolio.html`;
 
   // Fallback rute lama
   if (link === "/dashboard/alumni/lowongan") return `${base}lowongan.html`;
